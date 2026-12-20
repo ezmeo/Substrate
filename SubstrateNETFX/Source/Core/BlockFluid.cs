@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace Substrate.Core
 {
@@ -22,6 +23,7 @@ namespace Substrate.Core
 
         public delegate IBoundedDataBlockCollection NeighborLookupHandler (int relx, int rely, int relz);
 
+        [field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public event NeighborLookupHandler ResolveNeighbor;
 
         internal class BlockCoord
