@@ -23,10 +23,10 @@ Global
 		{7264A1C4-AB4A-4437-B252-7379B98B5509}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7264A1C4-AB4A-4437-B252-7379B98B5509}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7264A1C4-AB4A-4437-B252-7379B98B5509}.Release|Any CPU.Build.0 = Release|Any CPU
-		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Debug|Any CPU.ActiveCfg = net40-client-Debug|Any CPU
-		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Debug|Any CPU.Build.0 = net40-client-Debug|Any CPU
-		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Release|Any CPU.ActiveCfg = net40-client-Release|Any CPU
-		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Release|Any CPU.Build.0 = net40-client-Release|Any CPU
+		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Debug|Any CPU.ActiveCfg = net40-Debug|Any CPU
+		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Debug|Any CPU.Build.0 = net40-Debug|Any CPU
+		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Release|Any CPU.ActiveCfg = net40-Release|Any CPU
+		{5D875E2D-AD97-43DB-9180-DBA3F26DC569}.Release|Any CPU.Build.0 = net40-Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

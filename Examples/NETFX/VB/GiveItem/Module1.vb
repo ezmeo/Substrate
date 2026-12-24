@@ -35,8 +35,9 @@ Module Module1
         For i As Integer = 0 To p.Items.Capacity - 1
             If Not p.Items.ItemExists(i) Then
                 ' Create the item and set its stack count
-                Dim item As New Item(itemid)
-                item.Count = count
+                Dim item As New Item(itemid) With {
+                    .Count = count
+                }
                 p.Items(i) = item
 
                 ' Don't keep adding items

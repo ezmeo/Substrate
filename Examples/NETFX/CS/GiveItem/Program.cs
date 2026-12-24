@@ -38,8 +38,10 @@ namespace GiveItem
             for (int i = 0; i < p.Items.Capacity; i++) {
                 if (!p.Items.ItemExists(i)) {
                     // Create the item and set its stack count
-                    Item item = new Item(itemid);
-                    item.Count = count;
+                    Item item = new Item(itemid)
+                    {
+                        Count = count
+                    };
                     p.Items[i] = item;
 
                     // Don't keep adding items

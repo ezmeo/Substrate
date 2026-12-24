@@ -56,20 +56,20 @@ Module Module1
     End Sub
 
     Class Grid
-        Private originx As Integer
-        Private originy As Integer
-        Private originz As Integer
+        Private ReadOnly originx As Integer
+        Private ReadOnly originy As Integer
+        Private ReadOnly originz As Integer
 
-        Private xlen As Integer
-        Private ylen As Integer
-        Private zlen As Integer
+        Private ReadOnly xlen As Integer
+        Private ReadOnly ylen As Integer
+        Private ReadOnly zlen As Integer
 
-        Private cellxlen As Integer
-        Private cellylen As Integer
-        Private cellzlen As Integer
-        Private wallxwidth As Integer
-        Private wallywidth As Integer
-        Private wallzwidth As Integer
+        Private ReadOnly cellxlen As Integer
+        Private ReadOnly cellylen As Integer
+        Private ReadOnly cellzlen As Integer
+        Private ReadOnly wallxwidth As Integer
+        Private ReadOnly wallywidth As Integer
+        Private ReadOnly wallzwidth As Integer
 
         Public Sub New()
             originx = 0
@@ -231,9 +231,9 @@ Module Module1
             End Sub
         End Structure
 
-        Private xlen As Integer
-        Private ylen As Integer
-        Private zlen As Integer
+        Private ReadOnly xlen As Integer
+        Private ReadOnly ylen As Integer
+        Private ReadOnly zlen As Integer
 
         Private _edges As List(Of Edge)
         Private _cells As Integer()

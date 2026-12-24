@@ -26,15 +26,9 @@ namespace Maze
             List<Generator.Edge> edges = gen.Generate();
 
             foreach (Generator.Edge e in edges) {
-                int x1;
-                int y1;
-                int z1;
-                gen.UnIndex(e.node1, out x1, out y1, out z1);
+                gen.UnIndex(e.node1, out int x1, out int y1, out int z1);
 
-                int x2;
-                int y2;
-                int z2;
-                gen.UnIndex(e.node2, out x2, out y2, out z2);
+                gen.UnIndex(e.node2, out int x2, out int y2, out int z2);
 
                 grid.LinkRooms(bm, x1, y1, z1, x2, y2, z2);
             }
@@ -64,20 +58,18 @@ namespace Maze
 
     class Grid
     {
-        int originx;
-        int originy;
-        int originz;
-
-        int xlen;
-        int ylen;
-        int zlen;
-
-        int cellxlen;
-        int cellylen;
-        int cellzlen;
-        int wallxwidth;
-        int wallywidth;
-        int wallzwidth;
+        readonly int originx;
+        readonly int originy;
+        readonly int originz;
+        readonly int xlen;
+        readonly int ylen;
+        readonly int zlen;
+        readonly int cellxlen;
+        readonly int cellylen;
+        readonly int cellzlen;
+        readonly int wallxwidth;
+        readonly int wallywidth;
+        readonly int wallzwidth;
 
         public Grid ()
         {
@@ -249,9 +241,9 @@ namespace Maze
             }
         }
 
-        int xlen;
-        int ylen;
-        int zlen;
+        readonly int xlen;
+        readonly int ylen;
+        readonly int zlen;
 
         List<Edge> _edges;
         int[] _cells;

@@ -1,7 +1,6 @@
 ﻿using System;
 using Substrate;
 using Substrate.Core;
-using Substrate.Nbt;
 using System.IO;
 
 // This example will convert worlds between alpha and beta format.

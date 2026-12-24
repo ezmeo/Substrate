@@ -72,10 +72,10 @@ namespace GoodyChest
         {
             // A default, appropriate TileEntity entry is created
             AlphaBlock block = new AlphaBlock(BlockType.CHEST);
-            TileEntityChest ent = block.GetTileEntity() as TileEntityChest;
 
             // Unless Substrate has a bug, the TileEntity was definitely a TileEntityChest
-            if (ent == null) {
+            if (!(block.GetTileEntity() is TileEntityChest ent))
+            {
                 Console.WriteLine("Catastrophic");
                 return null;
             }
@@ -88,8 +88,10 @@ namespace GoodyChest
                     ItemInfo itype = ItemInfo.GetRandomItem();
 
                     // Create the item object, give it an appropriate, random count (items in stack)
-                    Item item = new Item(itype.ID);
-                    item.Count = 1 + rand.Next(itype.StackSize);
+                    Item item = new Item(itype.ID)
+                    {
+                        Count = 1 + rand.Next(itype.StackSize)
+                    };
 
                     // Assign the item to the chest at slot i
                     ent.Items[i] = item;

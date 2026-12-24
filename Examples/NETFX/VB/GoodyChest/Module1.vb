@@ -85,8 +85,9 @@ Module Module1
                 Dim itype As ItemInfo = ItemInfo.GetRandomItem()
 
                 ' Create the item object, give it an appropriate, random count (items in stack)
-                Dim item As New Item(itype.ID)
-                item.Count = 1 + rand.[Next](itype.StackSize)
+                Dim item As New Item(itype.ID) With {
+                    .Count = 1 + rand.[Next](itype.StackSize)
+                }
 
                 ' Assign the item to the chest at slot i
                 ent.Items(i) = item
