@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../../Substrate/Substrate.csproj" />
+  <Project Path="BlockReplace/BlockReplace.csproj" />
+</Solution>

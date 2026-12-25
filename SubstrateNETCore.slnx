@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="Tests/NETCore/Substrate.Tests.csproj" />
-  <Project Path="SubstrateNETCore/Substrate.csproj" />
-</Solution>
