@@ -10,8 +10,8 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyDescription("SDK for loading and modifying Minecraft worlds")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("Substrate")]
-[assembly: AssemblyCopyright("2011-2012 Justin Aquadro")]
+[assembly: AssemblyProduct("")]
+[assembly: AssemblyCopyright("© 2011-present")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
