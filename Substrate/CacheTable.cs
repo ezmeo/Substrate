@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Substrate
+﻿namespace Substrate
 {
     /// <summary>
     /// Provides read-only indexed access to an underlying resource.

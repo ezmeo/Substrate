@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using SkiaSharp;
+﻿using SkiaSharp;
 //using System.Drawing;
 //using System.Drawing.Imaging;
 
@@ -47,7 +44,7 @@ namespace Substrate.Data
         /// <summary>
         /// Creates a new <see cref="MapConverter"/> with a Minecraft-default color-index and block-index.
         /// </summary>
-        public MapConverter ()
+        public MapConverter()
         {
             _colorIndex = new SKColor[256];
             _labIndex = new Vector3[256];
@@ -57,7 +54,8 @@ namespace Substrate.Data
 
             // Setup default block index
             _blockIndex = new ColorGroup[4096];
-            for (int i = 0; i < _blockIndex.Length; i++) {
+            for (int i = 0; i < _blockIndex.Length; i++)
+            {
                 _blockIndex[i] = ColorGroup.Other;
             }
 
@@ -98,7 +96,8 @@ namespace Substrate.Data
             get { return _groupSize; }
             set
             {
-                if (value <= 0) {
+                if (value <= 0)
+                {
                     throw new ArgumentOutOfRangeException("The ColorGroupSize property must be a positive number.");
                 }
                 _groupSize = value;
@@ -127,7 +126,7 @@ namespace Substrate.Data
         /// <param name="blockId">The ID of a block.</param>
         /// <returns>A color index value.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="blockId"/> is out of its normal range.</exception>
-        public int BlockToColorIndex (int blockId)
+        public int BlockToColorIndex(int blockId)
         {
             return BlockToColorIndex(blockId, 0);
         }
@@ -139,11 +138,14 @@ namespace Substrate.Data
         /// <param name="level">The color level to select from within the derived <see cref="ColorGroup"/>.</param>
         /// <returns>A color index value.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when either <paramref name="blockId"/> or <paramref name="level"/> are out of their normal ranges.</exception>
-        public int BlockToColorIndex (int blockId, int level) {
-            if (level < 0 || level >= _groupSize) {
+        public int BlockToColorIndex(int blockId, int level)
+        {
+            if (level < 0 || level >= _groupSize)
+            {
                 throw new ArgumentOutOfRangeException("level", level, "Argument 'level' must be in range [0, " + (_groupSize - 1) + "]");
             }
-            if (blockId < 0 || blockId >= 4096) {
+            if (blockId < 0 || blockId >= 4096)
+            {
                 throw new ArgumentOutOfRangeException("blockId");
             }
 
@@ -157,7 +159,7 @@ namespace Substrate.Data
         /// <returns>A <see cref="SKColor"/> value.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="blockId"/> is out of its normal range.</exception>
         /// <exception cref="InvalidOperationException">Thrown when <paramref name="blockId"/> maps to an invalid color index.</exception>
-        public SKColor BlockToColor (int blockId)
+        public SKColor BlockToColor(int blockId)
         {
             return BlockToColor(blockId, 0);
         }
@@ -170,10 +172,11 @@ namespace Substrate.Data
         /// <returns>A <see cref="SKColor"/> value.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when either <paramref name="blockId"/> or <paramref name="level"/> are out of their normal ranges.</exception>
         /// <exception cref="InvalidOperationException">Thrown when <paramref name="blockId"/> maps to an invalid color index.</exception>
-        public SKColor BlockToColor (int blockId, int level)
+        public SKColor BlockToColor(int blockId, int level)
         {
             int ci = BlockToColorIndex(blockId, level);
-            if (ci < 0 || ci >= 256) {
+            if (ci < 0 || ci >= 256)
+            {
                 throw new InvalidOperationException("The specified Block ID mapped to an invalid color index.");
             }
 
@@ -185,14 +188,16 @@ namespace Substrate.Data
         /// </summary>
         /// <param name="colorIndex">A color index value.</param>
         /// <returns>A <see cref="ColorGroup"/> value.</returns>
-        public ColorGroup ColorIndexToGroup (int colorIndex)
+        public ColorGroup ColorIndexToGroup(int colorIndex)
         {
             int group = colorIndex / _groupSize;
 
-            try {
+            try
+            {
                 return (ColorGroup)group;
             }
-            catch {
+            catch
+            {
                 return ColorGroup.Other;
             }
         }
@@ -202,7 +207,7 @@ namespace Substrate.Data
         /// </summary>
         /// <param name="group">A <see cref="ColorGroup"/> value.</param>
         /// <returns>The baseline (level = 0) color index value for the given <see cref="ColorGroup"/>.</returns>
-        public int GroupToColorIndex (ColorGroup group)
+        public int GroupToColorIndex(ColorGroup group)
         {
             return GroupToColorIndex(group, 0);
         }
@@ -214,9 +219,10 @@ namespace Substrate.Data
         /// <param name="level">A level value within the <see cref="ColorGroup"/>.</param>
         /// <returns>The color index value for the given <see cref="ColorGroup"/> and group level.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when the <paramref name="level"/> is out of range with respect to the current <see cref="ColorGroupSize"/> parameter.</exception>
-        public int GroupToColorIndex (ColorGroup group, int level)
+        public int GroupToColorIndex(ColorGroup group, int level)
         {
-            if (level < 0 || level >= _groupSize) {
+            if (level < 0 || level >= _groupSize)
+            {
                 throw new ArgumentOutOfRangeException("level", level, "Argument 'level' must be in range [0, " + (_groupSize - 1) + "]");
             }
 
@@ -228,7 +234,7 @@ namespace Substrate.Data
         /// </summary>
         /// <param name="group">A <see cref="ColorGroup"/> value.</param>
         /// <returns>The baseline (level = 0) <see cref="SKColor"/> for the given <see cref="ColorGroup"/>.</returns>
-        public SKColor GroupToColor (ColorGroup group)
+        public SKColor GroupToColor(ColorGroup group)
         {
             return GroupToColor(group, 0);
         }
@@ -241,10 +247,11 @@ namespace Substrate.Data
         /// <returns>The <see cref="SKColor"/> for the given <see cref="ColorGroup"/> and group level.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when the <paramref name="level"/> is out of range with respect to the current <see cref="ColorGroupSize"/> parameter.</exception>
         /// <exception cref="InvalidOperationException">Thrown when the <paramref name="group"/> and <paramref name="level"/> map to an invalid color index.</exception>
-        public SKColor GroupToColor (ColorGroup group, int level)
+        public SKColor GroupToColor(ColorGroup group, int level)
         {
             int ci = GroupToColorIndex(group, level);
-            if (ci < 0 || ci >= 256) {
+            if (ci < 0 || ci >= 256)
+            {
                 throw new InvalidOperationException("The specified group mapped to an invalid color index.");
             }
 
@@ -254,9 +261,10 @@ namespace Substrate.Data
         /// <summary>
         /// Rebuilds the internal color conversion tables.  Should be called after modifying the <see cref="ColorIndex"/> table.
         /// </summary>
-        public void RefreshColorCache ()
+        public void RefreshColorCache()
         {
-            for (int i = 0; i < _colorIndex.Length; i++) {
+            for (int i = 0; i < _colorIndex.Length; i++)
+            {
                 _labIndex[i] = RgbToLab(_colorIndex[i]);
             }
         }
@@ -267,15 +275,17 @@ namespace Substrate.Data
         /// <param name="color">The source <see cref="SKColor"/>.</param>
         /// <returns>The closest matching color index value.</returns>
         /// <remarks>This method performs color comparisons in the CIELAB color space, to find the best match according to human perception.</remarks>
-        public int NearestColorIndex (SKColor color)
+        public int NearestColorIndex(SKColor color)
         {
             double min = double.MaxValue;
             int minIndex = 0;
 
             Vector3 cr = RgbToLab(color);
 
-            for (int i = 0; i < _colorIndex.Length; i++) {
-                if (_colorIndex[i].Alpha == 0) {
+            for (int i = 0; i < _colorIndex.Length; i++)
+            {
+                if (_colorIndex[i].Alpha == 0)
+                {
                     continue;
                 }
 
@@ -284,7 +294,8 @@ namespace Substrate.Data
                 double z = cr.Z - _labIndex[i].Z;
 
                 double err = x * x + y * y + z * z;
-                if (err < min) {
+                if (err < min)
+                {
                     min = err;
                     minIndex = i;
                 }
@@ -299,7 +310,7 @@ namespace Substrate.Data
         /// <param name="color">The source <see cref="SKColor"/>.</param>
         /// <returns>The closest matching <see cref="SKColor"/>.</returns>
         /// <remarks>This method performs color comparisons in the CIELAB color space, to find the best match according to human perception.</remarks>
-        public SKColor NearestColor (SKColor color)
+        public SKColor NearestColor(SKColor color)
         {
             return _colorIndex[NearestColorIndex(color)];
         }
@@ -310,14 +321,17 @@ namespace Substrate.Data
         /// <param name="map">The <see cref="Map"/> to modify.</param>
         /// <param name="bmp">The source <see cref="SKBitmap"/>.</param>
         /// <exception cref="InvalidOperationException">Thrown when the <paramref name="map"/> and <paramref name="bmp"/> objects have different dimensions.</exception>
-        public void BitmapToMap (Map map, SKBitmap bmp) 
+        public void BitmapToMap(Map map, SKBitmap bmp)
         {
-            if (map.Width != bmp.Width || map.Height != bmp.Height) {
+            if (map.Width != bmp.Width || map.Height != bmp.Height)
+            {
                 throw new InvalidOperationException("The source map and bitmap must have the same dimensions.");
             }
 
-            for (int x = 0; x < map.Width; x++) {
-                for (int z = 0; z < map.Height; z++) {
+            for (int x = 0; x < map.Width; x++)
+            {
+                for (int z = 0; z < map.Height; z++)
+                {
                     SKColor c = bmp.GetPixel(x, z);
                     map[x, z] = (byte)NearestColorIndex(c);
                 }
@@ -329,12 +343,14 @@ namespace Substrate.Data
         /// </summary>
         /// <param name="map">The source <see cref="Map"/> object.</param>
         /// <returns>A 32bpp <see cref="SKBitmap"/> with the same dimensions and pixel data as the source <see cref="Map"/>.</returns>
-        public SKBitmap MapToBitmap (Map map)
+        public SKBitmap MapToBitmap(Map map)
         {
             SKBitmap bmp = new(map.Width, map.Height);
 
-            for (int x = 0; x < map.Width; x++) {
-                for (int z = 0; z < map.Height; z++) {
+            for (int x = 0; x < map.Width; x++)
+            {
+                for (int z = 0; z < map.Height; z++)
+                {
                     SKColor c = _colorIndex[map[x, z]];
                     bmp.SetPixel(x, z, c);
                 }
@@ -343,7 +359,7 @@ namespace Substrate.Data
             return bmp;
         }
 
-        private Vector3 RgbToXyz (SKColor color)
+        private Vector3 RgbToXyz(SKColor color)
         {
             double r = color.Red / 255.0;
             double g = color.Green / 255.0;
@@ -372,7 +388,7 @@ namespace Substrate.Data
             return xyz;
         }
 
-        private Vector3 XyzToLab (Vector3 xyz)
+        private Vector3 XyzToLab(Vector3 xyz)
         {
             double x = xyz.X / 95.047;
             double y = xyz.Y / 100.0;
@@ -397,12 +413,12 @@ namespace Substrate.Data
             return lab;
         }
 
-        private Vector3 RgbToLab (SKColor rgb)
+        private Vector3 RgbToLab(SKColor rgb)
         {
             return XyzToLab(RgbToXyz(rgb));
         }
 
-        static MapConverter ()
+        static MapConverter()
         {
             _defaultColorIndex = new SKColor[] {
                 new(0, 0, 0, 0),         // Unexplored

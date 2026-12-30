@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Substrate.Nbt
+﻿namespace Substrate.Nbt
 {
     /// <summary>
     /// A concrete <see cref="SchemaNode"/> representing a <see cref="TagNodeString"/>.
@@ -39,7 +37,7 @@ namespace Substrate.Nbt
         /// Constructs a new <see cref="SchemaNodeString"/> representing a <see cref="TagNodeString"/> named <paramref name="name"/>.
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeString"/>.</param>
-        public SchemaNodeString (string name)
+        public SchemaNodeString(string name)
             : base(name)
         {
         }
@@ -49,7 +47,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeString"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeString (string name, SchemaOptions options)
+        public SchemaNodeString(string name, SchemaOptions options)
             : base(name, options)
         {
         }
@@ -59,7 +57,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeString"/>.</param>
         /// <param name="value">The value that the corresponding <see cref="TagNodeString"/> must be set to.</param>
-        public SchemaNodeString (string name, string value)
+        public SchemaNodeString(string name, string value)
             : base(name)
         {
             _value = value;
@@ -71,7 +69,7 @@ namespace Substrate.Nbt
         /// <param name="name">The name of the corresponding <see cref="TagNodeString"/>.</param>
         /// <param name="value">The value that the corresponding <see cref="TagNodeString"/> must be set to.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeString (string name, string value, SchemaOptions options)
+        public SchemaNodeString(string name, string value, SchemaOptions options)
             : base(name, options)
         {
             _value = value;
@@ -82,7 +80,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeString"/>.</param>
         /// <param name="length">The maximum length of strings in the corresponding <see cref="TagNodeString"/>.</param>
-        public SchemaNodeString (string name, int length)
+        public SchemaNodeString(string name, int length)
             : base(name)
         {
             _length = length;
@@ -94,7 +92,7 @@ namespace Substrate.Nbt
         /// <param name="name">The name of the corresponding <see cref="TagNodeString"/>.</param>
         /// <param name="length">The maximum length of strings in the corresponding <see cref="TagNodeString"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeString (string name, int length, SchemaOptions options)
+        public SchemaNodeString(string name, int length, SchemaOptions options)
             : base(name, options)
         {
             _length = length;
@@ -104,9 +102,10 @@ namespace Substrate.Nbt
         /// Constructs a default <see cref="TagNodeString"/> satisfying the constraints of this node.
         /// </summary>
         /// <returns>A <see cref="TagNodeString"/> with a sensible default value.  If this node represents a particular string, the <see cref="TagNodeString"/> constructed will be set to that string.</returns>
-        public override TagNode BuildDefaultTree ()
+        public override TagNode BuildDefaultTree()
         {
-            if (_value.Length > 0) {
+            if (_value.Length > 0)
+            {
                 return new TagNodeString(_value);
             }
 

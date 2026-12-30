@@ -1,44 +1,47 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
-using Substrate.Core;
 
 namespace Substrate.Nbt
 {
     public class JSONSerializer
     {
-        public static string Serialize (TagNode tag)
+        public static string Serialize(TagNode tag)
         {
             return Serialize(tag, 0);
         }
 
-        public static string Serialize (TagNode tag, int level)
+        public static string Serialize(TagNode tag, int level)
         {
             StringBuilder str = new StringBuilder();
 
-            if (tag.GetTagType() == TagType.TAG_COMPOUND) {
+            if (tag.GetTagType() == TagType.TAG_COMPOUND)
+            {
                 SerializeCompound(tag as TagNodeCompound, str, level);
             }
-            else if (tag.GetTagType() == TagType.TAG_LIST) {
+            else if (tag.GetTagType() == TagType.TAG_LIST)
+            {
                 SerializeList(tag as TagNodeList, str, level);
             }
-            else if (tag.GetTagType() == TagType.TAG_BYTE_ARRAY) {
+            else if (tag.GetTagType() == TagType.TAG_BYTE_ARRAY)
+            {
                 SerializeByteArray(tag as TagNodeByteArray, str, level);
             }
-            else if (tag.GetTagType() == TagType.TAG_INT_ARRAY) {
+            else if (tag.GetTagType() == TagType.TAG_INT_ARRAY)
+            {
                 SerializeIntArray(tag as TagNodeIntArray, str, level);
             }
-            else {
+            else
+            {
                 SerializeScaler(tag, str);
             }
 
             return str.ToString();
         }
 
-        private static void SerializeCompound (TagNodeCompound tag, StringBuilder str, int level)
+        private static void SerializeCompound(TagNodeCompound tag, StringBuilder str, int level)
         {
-            if (tag.Count == 0) {
+            if (tag.Count == 0)
+            {
                 str.Append("{ }");
                 return;
             }
@@ -48,8 +51,10 @@ namespace Substrate.Nbt
 
             IEnumerator<KeyValuePair<string, TagNode>> en = tag.GetEnumerator();
             bool first = true;
-            while (en.MoveNext()) {
-                if (!first) {
+            while (en.MoveNext())
+            {
+                if (!first)
+                {
                     str.Append(",");
                     str.AppendLine();
                 }
@@ -57,19 +62,24 @@ namespace Substrate.Nbt
                 KeyValuePair<string, TagNode> item = en.Current;
                 Add(str, "\"" + item.Key + "\": ", level + 1);
 
-                if (item.Value.GetTagType() == TagType.TAG_COMPOUND) {
+                if (item.Value.GetTagType() == TagType.TAG_COMPOUND)
+                {
                     SerializeCompound(item.Value as TagNodeCompound, str, level + 1);
                 }
-                else if (item.Value.GetTagType() == TagType.TAG_LIST) {
+                else if (item.Value.GetTagType() == TagType.TAG_LIST)
+                {
                     SerializeList(item.Value as TagNodeList, str, level + 1);
                 }
-                else if (item.Value.GetTagType() == TagType.TAG_BYTE_ARRAY) {
+                else if (item.Value.GetTagType() == TagType.TAG_BYTE_ARRAY)
+                {
                     SerializeByteArray(item.Value as TagNodeByteArray, str, level);
                 }
-                else if (item.Value.GetTagType() == TagType.TAG_INT_ARRAY) {
+                else if (item.Value.GetTagType() == TagType.TAG_INT_ARRAY)
+                {
                     SerializeIntArray(item.Value as TagNodeIntArray, str, level + 1);
                 }
-                else {
+                else
+                {
                     SerializeScaler(item.Value, str);
                 }
 
@@ -80,9 +90,10 @@ namespace Substrate.Nbt
             Add(str, "}", level);
         }
 
-        private static void SerializeList (TagNodeList tag, StringBuilder str, int level)
+        private static void SerializeList(TagNodeList tag, StringBuilder str, int level)
         {
-            if (tag.Count == 0) {
+            if (tag.Count == 0)
+            {
                 str.Append("[ ]");
                 return;
             }
@@ -92,36 +103,45 @@ namespace Substrate.Nbt
 
             IEnumerator<TagNode> en = tag.GetEnumerator();
             bool first = true;
-            while (en.MoveNext()) {
-                if (!first) {
+            while (en.MoveNext())
+            {
+                if (!first)
+                {
                     str.Append(",");
                 }
 
                 TagNode item = en.Current;
 
-                if (item.GetTagType() == TagType.TAG_COMPOUND) {
+                if (item.GetTagType() == TagType.TAG_COMPOUND)
+                {
                     SerializeCompound(item as TagNodeCompound, str, level + 1);
                 }
-                else if (item.GetTagType() == TagType.TAG_LIST) {
+                else if (item.GetTagType() == TagType.TAG_LIST)
+                {
                     SerializeList(item as TagNodeList, str, level + 1);
                 }
-                else {
-                    if (!first) {
+                else
+                {
+                    if (!first)
+                    {
                         str.AppendLine();
                     }
                     Indent(str, level + 1);
-                    if (item.GetTagType() == TagType.TAG_INT_ARRAY) {
+                    if (item.GetTagType() == TagType.TAG_INT_ARRAY)
+                    {
                         SerializeIntArray(item as TagNodeIntArray, str, level);
                     }
-                    else if (item.GetTagType() == TagType.TAG_BYTE_ARRAY) {
+                    else if (item.GetTagType() == TagType.TAG_BYTE_ARRAY)
+                    {
                         SerializeByteArray(item as TagNodeByteArray, str, level);
                     }
-                    else {
+                    else
+                    {
                         SerializeScaler(item, str);
                     }
                 }
 
-                
+
                 first = false;
             }
 
@@ -129,9 +149,10 @@ namespace Substrate.Nbt
             Add(str, "]", level);
         }
 
-        private static void SerializeByteArray (TagNodeByteArray tag, StringBuilder str, int level)
+        private static void SerializeByteArray(TagNodeByteArray tag, StringBuilder str, int level)
         {
-            if (tag.Length == 0) {
+            if (tag.Length == 0)
+            {
                 str.Append("[ ]");
                 return;
             }
@@ -139,8 +160,10 @@ namespace Substrate.Nbt
             str.Append("[ ");
 
             bool first = true;
-            for (int i = 0; i < tag.Length; i++) {
-                if (!first) {
+            for (int i = 0; i < tag.Length; i++)
+            {
+                if (!first)
+                {
                     str.Append(", ");
                 }
 
@@ -151,9 +174,10 @@ namespace Substrate.Nbt
             str.Append(" ]");
         }
 
-        private static void SerializeIntArray (TagNodeIntArray tag, StringBuilder str, int level)
+        private static void SerializeIntArray(TagNodeIntArray tag, StringBuilder str, int level)
         {
-            if (tag.Length == 0) {
+            if (tag.Length == 0)
+            {
                 str.Append("[ ]");
                 return;
             }
@@ -161,8 +185,10 @@ namespace Substrate.Nbt
             str.Append("[ ");
 
             bool first = true;
-            for (int i = 0; i < tag.Length; i++) {
-                if (!first) {
+            for (int i = 0; i < tag.Length; i++)
+            {
+                if (!first)
+                {
                     str.Append(", ");
                 }
 
@@ -173,9 +199,10 @@ namespace Substrate.Nbt
             str.Append(" ]");
         }
 
-        private static void SerializeScaler (TagNode tag, StringBuilder str)
+        private static void SerializeScaler(TagNode tag, StringBuilder str)
         {
-            switch (tag.GetTagType()) {
+            switch (tag.GetTagType())
+            {
                 case TagType.TAG_STRING:
                     str.Append("\"" + Escape(tag.ToTagString().Data) + "\"");
                     break;
@@ -216,29 +243,31 @@ namespace Substrate.Nbt
             }
         }
 
-        private static void AddLine (StringBuilder str, string line, int level)
+        private static void AddLine(StringBuilder str, string line, int level)
         {
             Indent(str, level);
             str.AppendLine(line);
         }
 
-        private static void Add (StringBuilder str, string line, int level)
+        private static void Add(StringBuilder str, string line, int level)
         {
             Indent(str, level);
             str.Append(line);
         }
 
-        private static void Indent (StringBuilder str, int count)
+        private static void Indent(StringBuilder str, int count)
         {
-            for (int i = 0; i < count; i++) {
+            for (int i = 0; i < count; i++)
+            {
                 str.Append("\t");
             }
         }
 
-        private static string Escape (String str)
+        private static string Escape(String str)
         {
             StringBuilder builder = new StringBuilder();
-            foreach (char ch in str) {
+            foreach (char ch in str)
+            {
                 if (ch < 0x20)
                     builder.Append("\\u" + ((byte)ch).ToString("x4"));
                 else if (ch == '"')

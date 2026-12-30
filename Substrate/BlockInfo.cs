@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Substrate.Nbt;
-using System.Collections;
+﻿using System.Collections;
 
 namespace Substrate
 {
@@ -254,20 +251,21 @@ namespace Substrate
                 get { return _cache[index]; }
             }
 
-            public CacheTableArray (T[] cache)
+            public CacheTableArray(T[] cache)
             {
                 _cache = cache;
             }
 
-            public IEnumerator<T> GetEnumerator ()
+            public IEnumerator<T> GetEnumerator()
             {
-                for (int i = 0; i < _cache.Length; i++) {
+                for (int i = 0; i < _cache.Length; i++)
+                {
                     if (_cache[i] != null)
                         yield return _cache[i];
                 }
             }
 
-            IEnumerator IEnumerable.GetEnumerator ()
+            IEnumerator IEnumerable.GetEnumerator()
             {
                 return GetEnumerator();
             }
@@ -294,14 +292,14 @@ namespace Substrate
                 get { return _bitmask; }
             }
 
-            public DataLimits (int low, int high, int bitmask)
+            public DataLimits(int low, int high, int bitmask)
             {
                 _low = low;
                 _high = high;
                 _bitmask = bitmask;
             }
 
-            public bool Test (int data)
+            public bool Test(int data)
             {
                 int rdata = data & ~_bitmask;
                 return rdata >= _low && rdata <= _high;
@@ -368,16 +366,16 @@ namespace Substrate
         /// <summary>
         /// Gets the block's opacity value.  An opacity of 0 is fully transparent to light.
         /// </summary>
-        public int Opacity 
+        public int Opacity
         {
             get { return _opacity; }
         }
-        
+
         /// <summary>
         /// Gets the block's luminance value.
         /// </summary>
         /// <remarks>Blocks with luminance act as light sources and transmit light to other blocks.</remarks>
-        public int Luminance 
+        public int Luminance
         {
             get { return _luminance; }
         }
@@ -429,7 +427,7 @@ namespace Substrate
             get { return _tick; }
         }
 
-        internal BlockInfo (int id)
+        internal BlockInfo(int id)
         {
             _id = id;
             _name = "Unknown Block";
@@ -442,7 +440,7 @@ namespace Substrate
         /// <param name="id">The id of the block.</param>
         /// <param name="name">The name of the block.</param>
         /// <remarks>All user-constructed <see cref="BlockInfo"/> objects are registered automatically.</remarks>
-        public BlockInfo (int id, string name)
+        public BlockInfo(int id, string name)
         {
             _id = id;
             _name = name;
@@ -456,15 +454,17 @@ namespace Substrate
         /// <param name="opacity">A new opacity value.</param>
         /// <returns>The object instance used to invoke this method.</returns>
         /// <seealso cref="AlphaBlockCollection.AutoLight"/>
-        public BlockInfo SetOpacity (int opacity)
+        public BlockInfo SetOpacity(int opacity)
         {
             _opacity = MIN_OPACITY + opacity;
             _opacityTable[_id] = _opacity;
 
-            if (opacity == MAX_OPACITY) {
+            if (opacity == MAX_OPACITY)
+            {
                 _transmitLight = false;
             }
-            else {
+            else
+            {
                 _transmitLight = true;
             }
 
@@ -477,7 +477,7 @@ namespace Substrate
         /// <param name="luminance">A new luminance value.</param>
         /// <returns>The object instance used to invoke this method.</returns>
         /// <seealso cref="AlphaBlockCollection.AutoLight"/>
-        public BlockInfo SetLuminance (int luminance)
+        public BlockInfo SetLuminance(int luminance)
         {
             _luminance = luminance;
             _luminanceTable[_id] = _luminance;
@@ -490,7 +490,7 @@ namespace Substrate
         /// <param name="transmit">True if this block type can transmit light to neighbors, false otherwise.</param>
         /// <returns>The object instance used to invoke this method.</returns>
         /// <seealso cref="AlphaBlockCollection.AutoLight"/>
-        public BlockInfo SetLightTransmission (bool transmit)
+        public BlockInfo SetLightTransmission(bool transmit)
         {
             _transmitLight = transmit;
             return this;
@@ -503,7 +503,7 @@ namespace Substrate
         /// <param name="high">The highest valid integer value.</param>
         /// <param name="bitmask">A mask representing which bits are interpreted as a bitmask in the data value.</param>
         /// <returns>The object instance used to invoke this method.</returns>
-        public BlockInfo SetDataLimits (int low, int high, int bitmask)
+        public BlockInfo SetDataLimits(int low, int high, int bitmask)
         {
             _dataLimits = new DataLimits(low, high, bitmask);
             return this;
@@ -514,14 +514,16 @@ namespace Substrate
         /// </summary>
         /// <param name="state">A physical state.</param>
         /// <returns>The object instance used to invoke this method.</returns>
-        public BlockInfo SetState (BlockState state)
+        public BlockInfo SetState(BlockState state)
         {
             _state = state;
 
-            if (_state == BlockState.SOLID) {
+            if (_state == BlockState.SOLID)
+            {
                 _blocksFluid = true;
             }
-            else {
+            else
+            {
                 _blocksFluid = false;
             }
 
@@ -534,7 +536,7 @@ namespace Substrate
         /// <param name="blocks">True if this block type blocks fluids, false otherwise.</param>
         /// <returns>The object instance used to invoke this method.</returns>
         /// <seealso cref="AlphaBlockCollection.AutoFluid"/>
-        public BlockInfo SetBlocksFluid (bool blocks)
+        public BlockInfo SetBlocksFluid(bool blocks)
         {
             _blocksFluid = blocks;
             return this;
@@ -547,7 +549,7 @@ namespace Substrate
         /// <param name="tick">The tick rate in frames between scheduled updates on this block.</param>
         /// <returns>The object instance used to invoke this method.</returns>
         /// <seealso cref="AlphaBlockCollection.AutoTileTick"/>
-        public BlockInfo SetTick (int tick)
+        public BlockInfo SetTick(int tick)
         {
             _tick = tick;
             return this;
@@ -559,9 +561,10 @@ namespace Substrate
         /// <param name="data">A data value to test.</param>
         /// <returns>True if the data value is valid, false otherwise.</returns>
         /// <remarks>This method uses internal information set by <see cref="SetDataLimits"/>.</remarks>
-        public bool TestData (int data)
+        public bool TestData(int data)
         {
-            if (_dataLimits == null) {
+            if (_dataLimits == null)
+            {
                 return true;
             }
             return _dataLimits.Test(data);
@@ -734,7 +737,7 @@ namespace Substrate
         public static BlockInfo HardenedClay;
         public static BlockInfo CoalBlock;
 
-        static BlockInfo ()
+        static BlockInfo()
         {
             _blockTable = new BlockInfo[MAX_BLOCKS];
             _opacityTable = new int[MAX_BLOCKS];
@@ -911,8 +914,10 @@ namespace Substrate
             HardenedClay = new BlockInfo(172, "Hardened Clay");
             CoalBlock = new BlockInfo(173, "Block of Coal");
 
-            for (int i = 0; i < MAX_BLOCKS; i++) {
-                if (_blockTable[i] == null) {
+            for (int i = 0; i < MAX_BLOCKS; i++)
+            {
+                if (_blockTable[i] == null)
+                {
                     _blockTable[i] = new BlockInfo(i);
                 }
             }
@@ -1046,14 +1051,14 @@ namespace Substrate
             get { return _tileEntityName; }
         }
 
-        internal BlockInfoEx (int id) : base(id) { }
+        internal BlockInfoEx(int id) : base(id) { }
 
         /// <summary>
         /// Constructs a new <see cref="BlockInfoEx"/> with a given block id and name.
         /// </summary>
         /// <param name="id">The id of the block type.</param>
         /// <param name="name">The name of the block type.</param>
-        public BlockInfoEx (int id, string name) : base(id, name) { }
+        public BlockInfoEx(int id, string name) : base(id, name) { }
 
         /// <summary>
         /// Sets the name of the <see cref="TileEntity"/> type associated with this block type.
@@ -1061,7 +1066,8 @@ namespace Substrate
         /// <param name="name">The name of a registered <see cref="TileEntity"/> type.</param>
         /// <returns>The object instance used to invoke this method.</returns>
         /// <seealso cref="TileEntityFactory"/>
-        public BlockInfo SetTileEntity (string name) {
+        public BlockInfo SetTileEntity(string name)
+        {
             _tileEntityName = name;
             return this;
         }

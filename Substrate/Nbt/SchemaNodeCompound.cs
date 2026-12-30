@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Substrate.Nbt
+﻿namespace Substrate.Nbt
 {
     /// <summary>
     /// A concrete <see cref="SchemaNode"/> representing a <see cref="TagNodeCompound"/>.
@@ -16,7 +13,7 @@ namespace Substrate.Nbt
         /// Adds a <see cref="SchemaNode"/> as a child of this node.
         /// </summary>
         /// <param name="item">The <see cref="SchemaNode"/> to add.</param>
-        public void Add (SchemaNode item)
+        public void Add(SchemaNode item)
         {
             _subnodes.Add(item);
         }
@@ -24,7 +21,7 @@ namespace Substrate.Nbt
         /// <summary>
         /// Removes all <see cref="SchemaNode"/> objects from the node.
         /// </summary>
-        public void Clear ()
+        public void Clear()
         {
             _subnodes.Clear();
         }
@@ -34,7 +31,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="item">The <see cref="SchemaNode"/> to check for existance.</param>
         /// <returns>Status indicating if the <see cref="SchemaNode"/> exists as a child of this node.</returns>
-        public bool Contains (SchemaNode item)
+        public bool Contains(SchemaNode item)
         {
             return _subnodes.Contains(item);
         }
@@ -44,7 +41,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="array">The one-dimensional <see cref="Array"/> that is the destination of the subnodes copied. The Array must have zero-based indexing.</param>
         /// <param name="arrayIndex">The zero-based index in <paramref name="array"/> at which copying begins.</param>
-        public void CopyTo (SchemaNode[] array, int arrayIndex)
+        public void CopyTo(SchemaNode[] array, int arrayIndex)
         {
             _subnodes.CopyTo(array, arrayIndex);
         }
@@ -70,7 +67,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="item">The <see cref="SchemaNode"/> to remove.</param>
         /// <returns>Status indicating whether a <see cref="SchemaNode"/> was removed.</returns>
-        public bool Remove (SchemaNode item)
+        public bool Remove(SchemaNode item)
         {
             return _subnodes.Remove(item);
         }
@@ -83,7 +80,7 @@ namespace Substrate.Nbt
         /// Iterates through all of the <see cref="SchemaNode"/> objects in this <see cref="SchemaNodeCompound"/>.
         /// </summary>
         /// <returns>An enumerator for this node.</returns>
-        public IEnumerator<SchemaNode> GetEnumerator ()
+        public IEnumerator<SchemaNode> GetEnumerator()
         {
             return _subnodes.GetEnumerator();
         }
@@ -96,7 +93,7 @@ namespace Substrate.Nbt
         /// Iterates through all of the <see cref="SchemaNode"/> objects in this <see cref="SchemaNodeCompound"/>.
         /// </summary>
         /// <returns>An enumerator for this node.</returns>
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator ()
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
         {
             return _subnodes.GetEnumerator();
         }
@@ -106,7 +103,7 @@ namespace Substrate.Nbt
         /// <summary>
         /// Constructs a new <see cref="SchemaNodeCompound"/> representing a root <see cref="TagNodeCompound"/>.
         /// </summary>
-        public SchemaNodeCompound ()
+        public SchemaNodeCompound()
             : base("")
         {
             _subnodes = new List<SchemaNode>();
@@ -116,7 +113,7 @@ namespace Substrate.Nbt
         /// Constructs a new <see cref="SchemaNodeCompound"/> with additional options.
         /// </summary>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeCompound (SchemaOptions options)
+        public SchemaNodeCompound(SchemaOptions options)
             : base("", options)
         {
             _subnodes = new List<SchemaNode>();
@@ -126,7 +123,7 @@ namespace Substrate.Nbt
         /// Constructs a new <see cref="SchemaNodeCompound"/> representing a <see cref="TagNodeCompound"/> named <paramref name="name"/>.
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeCompound"/>.</param>
-        public SchemaNodeCompound (string name)
+        public SchemaNodeCompound(string name)
             : base(name)
         {
             _subnodes = new List<SchemaNode>();
@@ -137,7 +134,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeCompound"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeCompound (string name, SchemaOptions options)
+        public SchemaNodeCompound(string name, SchemaOptions options)
             : base(name, options)
         {
             _subnodes = new List<SchemaNode>();
@@ -148,17 +145,19 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeCompound"/>.</param>
         /// <param name="subschema">A <see cref="SchemaNodeCompound"/> representing a schema to verify against the corresponding <see cref="TagNodeCompound"/>.</param>
-        public SchemaNodeCompound (string name, SchemaNode subschema)
+        public SchemaNodeCompound(string name, SchemaNode subschema)
             : base(name)
         {
             _subnodes = new List<SchemaNode>();
 
             SchemaNodeCompound schema = subschema as SchemaNodeCompound;
-            if (schema == null) {
+            if (schema == null)
+            {
                 return;
             }
 
-            foreach (SchemaNode node in schema._subnodes) {
+            foreach (SchemaNode node in schema._subnodes)
+            {
                 _subnodes.Add(node);
             }
         }
@@ -169,17 +168,19 @@ namespace Substrate.Nbt
         /// <param name="name">The name of the corresponding <see cref="TagNodeCompound"/>.</param>
         /// <param name="subschema">A <see cref="SchemaNodeCompound"/> representing a schema to verify against the corresponding <see cref="TagNodeCompound"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeCompound (string name, SchemaNode subschema, SchemaOptions options)
+        public SchemaNodeCompound(string name, SchemaNode subschema, SchemaOptions options)
             : base(name, options)
         {
             _subnodes = new List<SchemaNode>();
 
             SchemaNodeCompound schema = subschema as SchemaNodeCompound;
-            if (schema == null) {
+            if (schema == null)
+            {
                 return;
             }
 
-            foreach (SchemaNode node in schema._subnodes) {
+            foreach (SchemaNode node in schema._subnodes)
+            {
                 _subnodes.Add(node);
             }
         }
@@ -189,11 +190,13 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="tree">The destination <see cref="SchemaNodeCompound"/> to copy <see cref="SchemaNode"/> elements into.</param>
         /// <returns>A reference to <paramref name="tree"/>.</returns>
-        public SchemaNodeCompound MergeInto (SchemaNodeCompound tree)
+        public SchemaNodeCompound MergeInto(SchemaNodeCompound tree)
         {
-            foreach (SchemaNode node in _subnodes) {
+            foreach (SchemaNode node in _subnodes)
+            {
                 SchemaNode f = tree._subnodes.Find(n => n.Name == node.Name);
-                if (f != null) {
+                if (f != null)
+                {
                     continue;
                 }
                 tree.Add(node);
@@ -206,10 +209,11 @@ namespace Substrate.Nbt
         /// Constructs a default <see cref="TagNodeCompound"/> satisfying the constraints of this node.
         /// </summary>
         /// <returns>A <see cref="TagNodeCompound"/> with a sensible default value.  A default child <see cref="TagNode"/> is created for every <see cref="SchemaNode"/> contained in this <see cref="SchemaNodeCompound"/>.</returns>
-        public override TagNode BuildDefaultTree ()
+        public override TagNode BuildDefaultTree()
         {
             TagNodeCompound list = new TagNodeCompound();
-            foreach (SchemaNode node in _subnodes) {
+            foreach (SchemaNode node in _subnodes)
+            {
                 list[node.Name] = node.BuildDefaultTree();
             }
 

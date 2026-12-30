@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Substrate.Core;
+﻿using Substrate.Core;
 using Substrate.Nbt;
 
 namespace Substrate
@@ -60,7 +57,7 @@ namespace Substrate
         /// <summary>
         /// Gets or sets whether the player can create or destroy blocks.
         /// </summary>
-        public bool MayBuild 
+        public bool MayBuild
         {
             get { return _maybuild; }
             set { _maybuild = value; }
@@ -87,7 +84,7 @@ namespace Substrate
         #region ICopyable<PlayerAbilities> Members
 
         /// <inheritdoc />
-        public PlayerAbilities Copy ()
+        public PlayerAbilities Copy()
         {
             PlayerAbilities pa = new PlayerAbilities();
             pa._flying = _flying;
@@ -370,7 +367,7 @@ namespace Substrate
         /// <summary>
         /// Creates a new <see cref="Player"/> object with reasonable default values.
         /// </summary>
-        public Player ()
+        public Player()
             : base()
         {
             _inventory = new ItemCollection(_CAPACITY);
@@ -391,7 +388,7 @@ namespace Substrate
         /// Creates a copy of a <see cref="Player"/> object.
         /// </summary>
         /// <param name="p">The <see cref="Player"/> to copy fields from.</param>
-        protected Player (Player p)
+        protected Player(Player p)
             : base(p)
         {
             _attackTime = p._attackTime;
@@ -423,14 +420,14 @@ namespace Substrate
         /// <summary>
         /// Clears the player's personal spawn point.
         /// </summary>
-        public void ClearSpawn ()
+        public void ClearSpawn()
         {
             _spawnX = null;
             _spawnY = null;
             _spawnZ = null;
         }
 
-        private bool AbilitiesSet ()
+        private bool AbilitiesSet()
         {
             return _abilities.Flying
                 || _abilities.InstantBuild
@@ -454,10 +451,11 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of a Player subtree.</param>
         /// <returns>The <see cref="Player"/> returns itself on success, or null if the tree was unparsable.</returns>
-        public virtual new Player LoadTree (TagNode tree)
+        public virtual new Player LoadTree(TagNode tree)
         {
             TagNodeCompound ctree = tree as TagNodeCompound;
-            if (ctree == null || base.LoadTree(tree) == null) {
+            if (ctree == null || base.LoadTree(tree) == null)
+            {
                 return null;
             }
 
@@ -470,46 +468,59 @@ namespace Substrate
             _sleeping = ctree["Sleeping"].ToTagByte();
             _sleepTimer = ctree["SleepTimer"].ToTagShort();
 
-            if (ctree.ContainsKey("SpawnX")) {
+            if (ctree.ContainsKey("SpawnX"))
+            {
                 _spawnX = ctree["SpawnX"].ToTagInt();
             }
-            if (ctree.ContainsKey("SpawnY")) {
+            if (ctree.ContainsKey("SpawnY"))
+            {
                 _spawnY = ctree["SpawnY"].ToTagInt();
             }
-            if (ctree.ContainsKey("SpawnZ")) {
+            if (ctree.ContainsKey("SpawnZ"))
+            {
                 _spawnZ = ctree["SpawnZ"].ToTagInt();
             }
 
-            if (ctree.ContainsKey("World")) {
+            if (ctree.ContainsKey("World"))
+            {
                 _world = ctree["World"].ToTagString();
             }
 
-            if (ctree.ContainsKey("foodLevel")) {
+            if (ctree.ContainsKey("foodLevel"))
+            {
                 _foodLevel = ctree["foodLevel"].ToTagInt();
             }
-            if (ctree.ContainsKey("foodTickTimer")) {
+            if (ctree.ContainsKey("foodTickTimer"))
+            {
                 _foodTickTimer = ctree["foodTickTimer"].ToTagInt();
             }
-            if (ctree.ContainsKey("foodExhaustionLevel")) {
+            if (ctree.ContainsKey("foodExhaustionLevel"))
+            {
                 _foodExhaustion = ctree["foodExhaustionLevel"].ToTagFloat();
             }
-            if (ctree.ContainsKey("foodSaturationLevel")) {
+            if (ctree.ContainsKey("foodSaturationLevel"))
+            {
                 _foodSaturation = ctree["foodSaturationLevel"].ToTagFloat();
             }
-            if (ctree.ContainsKey("XpP")) {
+            if (ctree.ContainsKey("XpP"))
+            {
                 _xpP = ctree["XpP"].ToTagFloat();
             }
-            if (ctree.ContainsKey("XpLevel")) {
+            if (ctree.ContainsKey("XpLevel"))
+            {
                 _xpLevel = ctree["XpLevel"].ToTagInt();
             }
-            if (ctree.ContainsKey("XpTotal")) {
+            if (ctree.ContainsKey("XpTotal"))
+            {
                 _xpTotal = ctree["XpTotal"].ToTagInt();
             }
-            if (ctree.ContainsKey("Score")) {
+            if (ctree.ContainsKey("Score"))
+            {
                 _score = ctree["Score"].ToTagInt();
             }
 
-            if (ctree.ContainsKey("abilities")) {
+            if (ctree.ContainsKey("abilities"))
+            {
                 TagNodeCompound pb = ctree["abilities"].ToTagCompound();
 
                 _abilities = new PlayerAbilities();
@@ -526,13 +537,15 @@ namespace Substrate
                     _abilities.FlySpeed = pb["flySpeed"].ToTagFloat();
             }
 
-            if (ctree.ContainsKey("PlayerGameType")) {
+            if (ctree.ContainsKey("PlayerGameType"))
+            {
                 _gameType = (PlayerGameType)ctree["PlayerGameType"].ToTagInt().Data;
             }
 
             _inventory.LoadTree(ctree["Inventory"].ToTagList());
 
-            if (ctree.ContainsKey("EnderItems")) {
+            if (ctree.ContainsKey("EnderItems"))
+            {
                 if (ctree["EnderItems"].ToTagList().Count > 0)
                     _enderItems.LoadTree(ctree["EnderItems"].ToTagList());
             }
@@ -545,9 +558,10 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of a Player subtree.</param>
         /// <returns>The <see cref="Player"/> returns itself on success, or null if the tree failed validation.</returns>
-        public virtual new Player LoadTreeSafe (TagNode tree)
+        public virtual new Player LoadTreeSafe(TagNode tree)
         {
-            if (!ValidateTree(tree)) {
+            if (!ValidateTree(tree))
+            {
                 return null;
             }
 
@@ -558,7 +572,7 @@ namespace Substrate
         /// Builds a Player subtree from the current data.
         /// </summary>
         /// <returns>The root node of a Player subtree representing the current data.</returns>
-        public virtual new TagNode BuildTree ()
+        public virtual new TagNode BuildTree()
         {
             TagNodeCompound tree = base.BuildTree() as TagNodeCompound;
             tree["AttackTime"] = new TagNodeShort(_attackTime);
@@ -570,18 +584,21 @@ namespace Substrate
             tree["Sleeping"] = new TagNodeByte(_sleeping);
             tree["SleepTimer"] = new TagNodeShort(_sleepTimer);
 
-            if (_spawnX != null && _spawnY != null && _spawnZ != null) {
+            if (_spawnX != null && _spawnY != null && _spawnZ != null)
+            {
                 tree["SpawnX"] = new TagNodeInt(_spawnX ?? 0);
                 tree["SpawnY"] = new TagNodeInt(_spawnY ?? 0);
                 tree["SpawnZ"] = new TagNodeInt(_spawnZ ?? 0);
             }
-            else {
+            else
+            {
                 tree.Remove("SpawnX");
                 tree.Remove("SpawnY");
                 tree.Remove("SpawnZ");
             }
 
-            if (_world != null) {
+            if (_world != null)
+            {
                 tree["World"] = new TagNodeString(_world);
             }
 
@@ -605,7 +622,8 @@ namespace Substrate
             if (_gameType != null)
                 tree["playerGameType"] = new TagNodeInt((int)(_gameType ?? PlayerGameType.Survival));
 
-            if (AbilitiesSet()) {
+            if (AbilitiesSet())
+            {
                 TagNodeCompound pb = new TagNodeCompound();
                 pb["flying"] = new TagNodeByte(_abilities.Flying ? (byte)1 : (byte)0);
                 pb["instabuild"] = new TagNodeByte(_abilities.InstantBuild ? (byte)1 : (byte)0);
@@ -629,7 +647,7 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of a Player subtree.</param>
         /// <returns>Status indicating whether the tree was valid against the internal schema.</returns>
-        public virtual new bool ValidateTree (TagNode tree)
+        public virtual new bool ValidateTree(TagNode tree)
         {
             return new NbtVerifier(tree, _schema).Verify();
         }
@@ -643,7 +661,7 @@ namespace Substrate
         /// Creates a deep-copy of the <see cref="Player"/>.
         /// </summary>
         /// <returns>A deep-copy of the <see cref="Player"/>.</returns>
-        public virtual new Player Copy ()
+        public virtual new Player Copy()
         {
             return new Player(this);
         }

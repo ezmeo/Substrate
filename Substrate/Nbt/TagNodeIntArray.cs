@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Substrate.Nbt
+﻿namespace Substrate.Nbt
 {
     public sealed class TagNodeIntArray : TagNode
     {
@@ -12,7 +8,7 @@ namespace Substrate.Nbt
         /// Converts the node to itself.
         /// </summary>
         /// <returns>A reference to itself.</returns>
-        public override TagNodeIntArray ToTagIntArray () 
+        public override TagNodeIntArray ToTagIntArray()
         {
             return this;
         }
@@ -21,9 +17,9 @@ namespace Substrate.Nbt
         /// Gets the tag type of the node.
         /// </summary>
         /// <returns>The TAG_INT_ARRAY tag type.</returns>
-        public override TagType GetTagType ()
+        public override TagType GetTagType()
         {
-            return TagType.TAG_INT_ARRAY; 
+            return TagType.TAG_INT_ARRAY;
         }
 
         /// <summary>
@@ -46,13 +42,13 @@ namespace Substrate.Nbt
         /// <summary>
         /// Constructs a new byte array node with a null data value.
         /// </summary>
-        public TagNodeIntArray () { }
+        public TagNodeIntArray() { }
 
         /// <summary>
         /// Constructs a new byte array node.
         /// </summary>
         /// <param name="d">The value to set the node's tag data value.</param>
-        public TagNodeIntArray (int[] d)
+        public TagNodeIntArray(int[] d)
         {
             _data = d;
         }
@@ -61,7 +57,7 @@ namespace Substrate.Nbt
         /// Makes a deep copy of the node.
         /// </summary>
         /// <returns>A new int array node representing the same data.</returns>
-        public override TagNode Copy ()
+        public override TagNode Copy()
         {
             int[] arr = new int[_data.Length];
             _data.CopyTo(arr, 0);
@@ -73,7 +69,7 @@ namespace Substrate.Nbt
         /// Gets a string representation of the node's data.
         /// </summary>
         /// <returns>String representation of the node's data.</returns>
-        public override string ToString ()
+        public override string ToString()
         {
             return _data.ToString();
         }
@@ -94,7 +90,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="i">A int array.</param>
         /// <returns>A new int array node containing the given value.</returns>
-        public static implicit operator TagNodeIntArray (int[] i)
+        public static implicit operator TagNodeIntArray(int[] i)
         {
             return new TagNodeIntArray(i);
         }
@@ -104,7 +100,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="i">An int array node.</param>
         /// <returns>A system int array set to the node's data.</returns>
-        public static implicit operator int[] (TagNodeIntArray i)
+        public static implicit operator int[](TagNodeIntArray i)
         {
             return i._data;
         }

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Substrate.Core;
-using Substrate.Nbt;
-
-namespace Substrate
+﻿namespace Substrate
 {
     public class AnvilBiomeCollection
     {

@@ -1,7 +1,4 @@
-﻿using System;
-using Substrate.Core;
-
-namespace Substrate.Nbt
+﻿namespace Substrate.Nbt
 {
     /// <summary>
     /// A collection of static methods that can be hooked into <see cref="NbtVerifier"/> events for logging NBT errors to the console.
@@ -13,7 +10,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="e">Data about the NBT node being verified.</param>
         /// <returns>A <see cref="TagEventCode"/> indicating whether event processing should pass, fail, or advance.</returns>
-        public static TagEventCode MissingTagHandler (TagEventArgs e)
+        public static TagEventCode MissingTagHandler(TagEventArgs e)
         {
             Console.WriteLine("Missing Tag Error: '{0}'", e.TagName);
 
@@ -25,7 +22,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="e">Data about the NBT node being verified.</param>
         /// <returns>A <see cref="TagEventCode"/> indicating whether event processing should pass, fail, or advance.</returns>
-        public static TagEventCode InvalidTagTypeHandler (TagEventArgs e)
+        public static TagEventCode InvalidTagTypeHandler(TagEventArgs e)
         {
             Console.WriteLine("Invalid Tag Type Error: '{0}' has type '{1}', expected '{2}'", e.TagName, e.Tag.GetTagType(), e.Schema.ToString());
 
@@ -37,7 +34,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="e">Data about the NBT node being verified.</param>
         /// <returns>A <see cref="TagEventCode"/> indicating whether event processing should pass, fail, or advance.</returns>
-        public static TagEventCode InvalidTagValueHandler (TagEventArgs e)
+        public static TagEventCode InvalidTagValueHandler(TagEventArgs e)
         {
             Console.WriteLine("Invalid Tag Value Error: '{0}' of type '{1}' is set to invalid value '{2}'", e.TagName, e.Tag.GetTagType(), e.Tag.ToString());
 

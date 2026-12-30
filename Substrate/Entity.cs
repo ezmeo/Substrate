@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Substrate.Core;
+﻿using Substrate.Core;
 using Substrate.Nbt;
 
 namespace Substrate
@@ -107,7 +104,7 @@ namespace Substrate
         /// <summary>
         /// Constructs a new generic <see cref="Entity"/> with default values.
         /// </summary>
-        public Entity ()
+        public Entity()
         {
             _pos = new Vector3();
             _motion = new Vector3();
@@ -120,7 +117,7 @@ namespace Substrate
         /// Constructs a new generic <see cref="Entity"/> by copying fields from another <see cref="Entity"/> object.
         /// </summary>
         /// <param name="e">An <see cref="Entity"/> to copy fields from.</param>
-        protected Entity (Entity e)
+        protected Entity(Entity e)
         {
             _pos = new Vector3();
             _pos.X = e._pos.X;
@@ -141,7 +138,8 @@ namespace Substrate
             _air = e._air;
             _onGround = e._onGround;
 
-            if (e._source != null) {
+            if (e._source != null)
+            {
                 _source = e._source.Copy() as TagNodeCompound;
             }
         }
@@ -152,7 +150,7 @@ namespace Substrate
         /// <param name="diffX">The X-offset to move by, in blocks.</param>
         /// <param name="diffY">The Y-offset to move by, in blocks.</param>
         /// <param name="diffZ">The Z-offset to move by, in blocks.</param>
-        public virtual void MoveBy (int diffX, int diffY, int diffZ)
+        public virtual void MoveBy(int diffX, int diffY, int diffZ)
         {
             _pos.X += diffX;
             _pos.Y += diffY;
@@ -175,10 +173,11 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of an Entity subtree.</param>
         /// <returns>The <see cref="Entity"/> returns itself on success, or null if the tree was unparsable.</returns>
-        public Entity LoadTree (TagNode tree)
+        public Entity LoadTree(TagNode tree)
         {
             TagNodeCompound ctree = tree as TagNodeCompound;
-            if (ctree == null) {
+            if (ctree == null)
+            {
                 return null;
             }
 
@@ -213,9 +212,10 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of an Entity subtree.</param>
         /// <returns>The <see cref="Entity"/> returns itself on success, or null if the tree failed validation.</returns>
-        public Entity LoadTreeSafe (TagNode tree)
+        public Entity LoadTreeSafe(TagNode tree)
         {
-            if (!ValidateTree(tree)) {
+            if (!ValidateTree(tree))
+            {
                 return null;
             }
 
@@ -226,7 +226,7 @@ namespace Substrate
         /// Builds an Entity subtree from the current data.
         /// </summary>
         /// <returns>The root node of an Entity subtree representing the current data.</returns>
-        public TagNode BuildTree ()
+        public TagNode BuildTree()
         {
             TagNodeCompound tree = new TagNodeCompound();
 
@@ -252,7 +252,8 @@ namespace Substrate
             tree["Air"] = new TagNodeShort(_air);
             tree["OnGround"] = new TagNodeByte(_onGround);
 
-            if (_source != null) {
+            if (_source != null)
+            {
                 tree.MergeFrom(_source);
             }
 
@@ -264,7 +265,7 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of an Entity subtree.</param>
         /// <returns>Status indicating whether the tree was valid against the internal schema.</returns>
-        public bool ValidateTree (TagNode tree)
+        public bool ValidateTree(TagNode tree)
         {
             return new NbtVerifier(tree, _schema).Verify();
         }
@@ -278,7 +279,7 @@ namespace Substrate
         /// Creates a deep-copy of the <see cref="Entity"/>.
         /// </summary>
         /// <returns>A deep-copy of the <see cref="Entity"/>.</returns>
-        public Entity Copy ()
+        public Entity Copy()
         {
             return new Entity(this);
         }
@@ -313,7 +314,7 @@ namespace Substrate
         /// Creates a new generic <see cref="TypedEntity"/> with the given id.
         /// </summary>
         /// <param name="id">The id (name) of the Entity.</param>
-        public TypedEntity (string id)
+        public TypedEntity(string id)
             : base()
         {
             _id = id;
@@ -323,7 +324,7 @@ namespace Substrate
         /// Constructs a new <see cref="TypedEntity"/> by copying an existing one.
         /// </summary>
         /// <param name="e">The <see cref="TypedEntity"/> to copy.</param>
-        protected TypedEntity (TypedEntity e)
+        protected TypedEntity(TypedEntity e)
             : base(e)
         {
             _id = e._id;
@@ -345,10 +346,11 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of an Entity subtree.</param>
         /// <returns>The <see cref="TypedEntity"/> returns itself on success, or null if the tree was unparsable.</returns>
-        public virtual new TypedEntity LoadTree (TagNode tree)
+        public virtual new TypedEntity LoadTree(TagNode tree)
         {
             TagNodeCompound ctree = tree as TagNodeCompound;
-            if (ctree == null || base.LoadTree(tree) == null) {
+            if (ctree == null || base.LoadTree(tree) == null)
+            {
                 return null;
             }
 
@@ -362,9 +364,10 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of an Entity subtree.</param>
         /// <returns>The <see cref="TypedEntity"/> returns itself on success, or null if the tree failed validation.</returns>
-        public virtual new TypedEntity LoadTreeSafe (TagNode tree)
+        public virtual new TypedEntity LoadTreeSafe(TagNode tree)
         {
-            if (!ValidateTree(tree)) {
+            if (!ValidateTree(tree))
+            {
                 return null;
             }
 
@@ -375,7 +378,7 @@ namespace Substrate
         /// Builds an Entity subtree from the current data.
         /// </summary>
         /// <returns>The root node of an Entity subtree representing the current data.</returns>
-        public virtual new TagNode BuildTree ()
+        public virtual new TagNode BuildTree()
         {
             TagNodeCompound tree = base.BuildTree() as TagNodeCompound;
             tree["id"] = new TagNodeString(_id);
@@ -388,7 +391,7 @@ namespace Substrate
         /// </summary>
         /// <param name="tree">The root node of an Entity subtree.</param>
         /// <returns>Status indicating whether the tree was valid against the internal schema.</returns>
-        public virtual new bool ValidateTree (TagNode tree)
+        public virtual new bool ValidateTree(TagNode tree)
         {
             return new NbtVerifier(tree, _schema).Verify();
         }
@@ -402,7 +405,7 @@ namespace Substrate
         /// Creates a deep-copy of the <see cref="TypedEntity"/>.
         /// </summary>
         /// <returns>A deep-copy of the <see cref="TypedEntity"/>.</returns>
-        public virtual new TypedEntity Copy ()
+        public virtual new TypedEntity Copy()
         {
             return new TypedEntity(this);
         }

@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO;
+﻿using Substrate.Nbt;
 using System.IO.Compression;
-using Substrate.Nbt;
 
 namespace Substrate.Core
 {
@@ -19,7 +15,7 @@ namespace Substrate.Core
     {
         private string _filename;
 
-        public NBTFile (string path)
+        public NBTFile(string path)
         {
             _filename = path;
         }
@@ -30,29 +26,30 @@ namespace Substrate.Core
             protected set { _filename = value; }
         }
 
-        public bool Exists ()
+        public bool Exists()
         {
             return File.Exists(_filename);
         }
 
-        public void Delete ()
+        public void Delete()
         {
             File.Delete(_filename);
         }
 
-        public int GetModifiedTime ()
+        public int GetModifiedTime()
         {
             return Timestamp(File.GetLastWriteTime(_filename));
         }
 
-        public Stream GetDataInputStream ()
+        public Stream GetDataInputStream()
         {
             return GetDataInputStream(CompressionType.GZip);
         }
 
-        public virtual Stream GetDataInputStream (CompressionType compression)
+        public virtual Stream GetDataInputStream(CompressionType compression)
         {
-            try {
+            try
+            {
                 switch (compression)
                 {
                     case CompressionType.None:
@@ -79,20 +76,23 @@ namespace Substrate.Core
                         throw new ArgumentException("Invalid CompressionType specified", "compression");
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 throw new NbtIOException("Failed to open compressed NBT data stream for input.", ex);
             }
         }
 
-        public Stream GetDataOutputStream ()
+        public Stream GetDataOutputStream()
         {
             return GetDataOutputStream(CompressionType.GZip);
         }
 
-        public virtual Stream GetDataOutputStream (CompressionType compression)
+        public virtual Stream GetDataOutputStream(CompressionType compression)
         {
-            try {
-                switch (compression) {
+            try
+            {
+                switch (compression)
+                {
                     case CompressionType.None:
                         return new NBTBuffer(this);
                     case CompressionType.GZip:
@@ -105,7 +105,8 @@ namespace Substrate.Core
                         throw new ArgumentException("Invalid CompressionType specified", "compression");
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 throw new NbtIOException("Failed to initialize compressed NBT data stream for output.", ex);
             }
         }
@@ -114,13 +115,13 @@ namespace Substrate.Core
         {
             private NBTFile file;
 
-            public NBTBuffer (NBTFile c)
+            public NBTBuffer(NBTFile c)
                 : base(8096)
             {
                 this.file = c;
             }
 
-            public override void Close ()
+            public override void Close()
             {
                 try
                 {
@@ -147,7 +148,7 @@ namespace Substrate.Core
             }
         }
 
-        private int Timestamp (DateTime time)
+        private int Timestamp(DateTime time)
         {
             DateTime epoch = new DateTime(1970, 1, 1, 0, 0, 0, 0);
             return (int)((time - epoch).Ticks / (10000L * 1000L));

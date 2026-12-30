@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Substrate.Core;
 using Substrate.Nbt;
-using Substrate.Core;
 
 namespace Substrate
 {
@@ -24,7 +22,7 @@ namespace Substrate
         /// <summary>
         /// Constructs a blank <see cref="Enchantment"/>.
         /// </summary>
-        public Enchantment ()
+        public Enchantment()
         {
         }
 
@@ -33,7 +31,7 @@ namespace Substrate
         /// </summary>
         /// <param name="id">The id (type) of the enchantment.</param>
         /// <param name="level">The level of the enchantment.</param>
-        public Enchantment (int id, int level)
+        public Enchantment(int id, int level)
         {
             _id = (short)id;
             _level = (short)level;
@@ -80,10 +78,11 @@ namespace Substrate
         #region INbtObject<Enchantment> Members
 
         /// <inheritdoc />
-        public Enchantment LoadTree (TagNode tree)
+        public Enchantment LoadTree(TagNode tree)
         {
             TagNodeCompound ctree = tree as TagNodeCompound;
-            if (ctree == null) {
+            if (ctree == null)
+            {
                 return null;
             }
 
@@ -96,9 +95,10 @@ namespace Substrate
         }
 
         /// <inheritdoc />
-        public Enchantment LoadTreeSafe (TagNode tree)
+        public Enchantment LoadTreeSafe(TagNode tree)
         {
-            if (!ValidateTree(tree)) {
+            if (!ValidateTree(tree))
+            {
                 return null;
             }
 
@@ -106,13 +106,14 @@ namespace Substrate
         }
 
         /// <inheritdoc />
-        public TagNode BuildTree ()
+        public TagNode BuildTree()
         {
             TagNodeCompound tree = new TagNodeCompound();
             tree["id"] = new TagNodeShort(_id);
             tree["lvl"] = new TagNodeShort(_level);
 
-            if (_source != null) {
+            if (_source != null)
+            {
                 tree.MergeFrom(_source);
             }
 
@@ -120,7 +121,7 @@ namespace Substrate
         }
 
         /// <inheritdoc />
-        public bool ValidateTree (TagNode tree)
+        public bool ValidateTree(TagNode tree)
         {
             return new NbtVerifier(tree, _schema).Verify();
         }
@@ -130,11 +131,12 @@ namespace Substrate
         #region ICopyable<Enchantment> Members
 
         /// <inheritdoc />
-        public Enchantment Copy ()
+        public Enchantment Copy()
         {
             Enchantment ench = new Enchantment(_id, _level);
 
-            if (_source != null) {
+            if (_source != null)
+            {
                 ench._source = _source.Copy() as TagNodeCompound;
             }
 

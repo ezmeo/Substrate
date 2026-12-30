@@ -41,7 +41,7 @@ namespace Substrate.Tests
             NbtWorld world = NbtWorld.Open(@"../../../Data/1_9_2-debug/");
             Assert.IsNotNull(world);
 
-            bool dataError = false;
+            //bool dataError = false;
 
             for (int x = DebugWorld.MinX; x < DebugWorld.MaxX; x += 2)
             {
@@ -55,7 +55,7 @@ namespace Substrate.Tests
                     Assert.IsTrue(blockInfo.Registered, $"Block ID {blockRef.ID} has not been registered");
                     if (!blockInfo.TestData(blockRef.Data))
                     {
-                        dataError = true;
+                        //dataError = true;
                         Debug.WriteLine("Data value '0x{0:X4}' not recognised for block '{1}' at {2},{3}", blockRef.Data, blockInfo.Name, x, z);
                     }
                 }

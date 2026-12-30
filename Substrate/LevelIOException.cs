@@ -1,5 +1,4 @@
-﻿using System;
-using System.Runtime.Serialization;
+﻿using System.Runtime.Serialization;
 
 namespace Substrate
 {
@@ -12,7 +11,7 @@ namespace Substrate
         /// <summary>
         /// Initializes a new instance of the <see cref="LevelIOException"/> class.
         /// </summary>
-        public LevelIOException ()
+        public LevelIOException()
             : base()
         { }
 
@@ -20,7 +19,7 @@ namespace Substrate
         /// Initializes a new instance of the <see cref="LevelIOException"/> class with a custom error message.
         /// </summary>
         /// <param name="message">A custom error message.</param>
-        public LevelIOException (string message)
+        public LevelIOException(string message)
             : base(message)
         { }
 
@@ -30,7 +29,7 @@ namespace Substrate
         /// </summary>
         /// <param name="message">A custom error message.</param>
         /// <param name="innerException">A reference to the original exception that caused the error.</param>
-        public LevelIOException (string message, Exception innerException)
+        public LevelIOException(string message, Exception innerException)
             : base(message, innerException)
         { }
 
@@ -39,7 +38,7 @@ namespace Substrate
         /// </summary>
         /// <param name="info">The object that holds the serialized object data.</param>
         /// <param name="context">The contextual information about the source or destination.</param>
-        protected LevelIOException (SerializationInfo info, StreamingContext context)
+        protected LevelIOException(SerializationInfo info, StreamingContext context)
             : base(info, context)
         { }
     }

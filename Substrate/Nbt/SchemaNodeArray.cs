@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Substrate.Nbt
+﻿namespace Substrate.Nbt
 {
     /// <summary>
     /// A concrete <see cref="SchemaNode"/> representing a <see cref="TagNodeByteArray"/>.
@@ -29,7 +27,7 @@ namespace Substrate.Nbt
         /// Constructs a new <see cref="SchemaNodeArray"/> representing a <see cref="TagNodeByteArray"/> named <paramref name="name"/>.
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeByteArray"/>.</param>
-        public SchemaNodeArray (string name)
+        public SchemaNodeArray(string name)
             : base(name)
         {
             _length = 0;
@@ -40,7 +38,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeByteArray"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeArray (string name, SchemaOptions options)
+        public SchemaNodeArray(string name, SchemaOptions options)
             : base(name, options)
         {
             _length = 0;
@@ -51,7 +49,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeByteArray"/>.</param>
         /// <param name="length">The expected length of corresponding byte array.</param>
-        public SchemaNodeArray (string name, int length)
+        public SchemaNodeArray(string name, int length)
             : base(name)
         {
             _length = length;
@@ -63,7 +61,7 @@ namespace Substrate.Nbt
         /// <param name="name">The name of the corresponding <see cref="TagNodeByteArray"/>.</param>
         /// <param name="length">The expected length of corresponding byte array.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeArray (string name, int length, SchemaOptions options)
+        public SchemaNodeArray(string name, int length, SchemaOptions options)
             : base(name, options)
         {
             _length = length;
@@ -73,7 +71,7 @@ namespace Substrate.Nbt
         /// Constructs a default <see cref="TagNodeByteArray"/> satisfying the constraints of this node.
         /// </summary>
         /// <returns>A <see cref="TagNodeString"/> with a sensible default value.</returns>
-        public override TagNode BuildDefaultTree ()
+        public override TagNode BuildDefaultTree()
         {
             return new TagNodeByteArray(new byte[_length]);
         }

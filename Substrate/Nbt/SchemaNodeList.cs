@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Substrate.Nbt
+﻿namespace Substrate.Nbt
 {
     /// <summary>
     /// A concrete <see cref="SchemaNode"/> representing a <see cref="TagNodeList"/>.
@@ -48,7 +46,7 @@ namespace Substrate.Nbt
         /// </summary>
         /// <param name="name">The name of the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="type">The type of items contained in the corresponding <see cref="TagNodeList"/>.</param>
-        public SchemaNodeList (string name, TagType type)
+        public SchemaNodeList(string name, TagType type)
             : base(name)
         {
             _type = type;
@@ -60,7 +58,7 @@ namespace Substrate.Nbt
         /// <param name="name">The name of the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="type">The type of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeList (string name, TagType type, SchemaOptions options)
+        public SchemaNodeList(string name, TagType type, SchemaOptions options)
             : base(name, options)
         {
             _type = type;
@@ -72,7 +70,7 @@ namespace Substrate.Nbt
         /// <param name="name">The name of the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="type">The type of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="length">The number of items contained in the corresponding <see cref="TagNodeList"/>.</param>
-        public SchemaNodeList (string name, TagType type, int length)
+        public SchemaNodeList(string name, TagType type, int length)
             : base(name)
         {
             _type = type;
@@ -86,7 +84,7 @@ namespace Substrate.Nbt
         /// <param name="type">The type of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="length">The number of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeList (string name, TagType type, int length, SchemaOptions options)
+        public SchemaNodeList(string name, TagType type, int length, SchemaOptions options)
             : base(name, options)
         {
             _type = type;
@@ -99,7 +97,7 @@ namespace Substrate.Nbt
         /// <param name="name">The name of the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="type">The type of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="subschema">A <see cref="SchemaNode"/> representing a schema to verify against items contained in the corresponding <see cref="TagNodeList"/>.</param>
-        public SchemaNodeList (string name, TagType type, SchemaNode subschema)
+        public SchemaNodeList(string name, TagType type, SchemaNode subschema)
             : base(name)
         {
             _type = type;
@@ -113,7 +111,7 @@ namespace Substrate.Nbt
         /// <param name="type">The type of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="subschema">A <see cref="SchemaNode"/> representing a schema to verify against items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeList (string name, TagType type, SchemaNode subschema, SchemaOptions options)
+        public SchemaNodeList(string name, TagType type, SchemaNode subschema, SchemaOptions options)
             : base(name, options)
         {
             _type = type;
@@ -127,7 +125,7 @@ namespace Substrate.Nbt
         /// <param name="type">The type of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="length">The number of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="subschema">A <see cref="SchemaNode"/> representing a schema to verify against items contained in the corresponding <see cref="TagNodeList"/>.</param>
-        public SchemaNodeList (string name, TagType type, int length, SchemaNode subschema)
+        public SchemaNodeList(string name, TagType type, int length, SchemaNode subschema)
             : base(name)
         {
             _type = type;
@@ -143,7 +141,7 @@ namespace Substrate.Nbt
         /// <param name="length">The number of items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="subschema">A <see cref="SchemaNode"/> representing a schema to verify against items contained in the corresponding <see cref="TagNodeList"/>.</param>
         /// <param name="options">One or more option flags modifying the processing of this node.</param>
-        public SchemaNodeList (string name, TagType type, int length, SchemaNode subschema, SchemaOptions options)
+        public SchemaNodeList(string name, TagType type, int length, SchemaNode subschema, SchemaOptions options)
             : base(name, options)
         {
             _type = type;
@@ -155,14 +153,16 @@ namespace Substrate.Nbt
         /// Constructs a default <see cref="TagNodeList"/> satisfying the constraints of this node.
         /// </summary>
         /// <returns>A <see cref="TagNodeList"/> with a sensible default value.  If a length is specified, default child <see cref="TagNode"/> objects of the necessary type will be created and added to the <see cref="TagNodeList"/>.</returns>
-        public override TagNode BuildDefaultTree ()
+        public override TagNode BuildDefaultTree()
         {
-            if (_length == 0) {
+            if (_length == 0)
+            {
                 return new TagNodeList(_type);
             }
 
             TagNodeList list = new TagNodeList(_type);
-            for (int i = 0; i < _length; i++) {
+            for (int i = 0; i < _length; i++)
+            {
                 list.Add(_subschema.BuildDefaultTree());
             }
 

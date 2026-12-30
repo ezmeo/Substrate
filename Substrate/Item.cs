@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Substrate.Core;
+﻿using Substrate.Core;
 using Substrate.Nbt;
 
 namespace Substrate
@@ -34,7 +32,7 @@ namespace Substrate
         /// <summary>
         /// Constructs an empty <see cref="Item"/> instance.
         /// </summary>
-        public Item ()
+        public Item()
         {
             _enchantments = new List<Enchantment>();
             _source = new TagNodeCompound();
@@ -44,7 +42,7 @@ namespace Substrate
         /// Constructs an <see cref="Item"/> instance representing the given item id.
         /// </summary>
         /// <param name="id">An item id.</param>
-        public Item (int id)
+        public Item(int id)
             : this()
         {
             _id = (short)id;
@@ -117,18 +115,20 @@ namespace Substrate
         #region ICopyable<Item> Members
 
         /// <inheritdoc/>
-        public Item Copy ()
+        public Item Copy()
         {
             Item item = new Item();
             item._id = _id;
             item._count = _count;
             item._damage = _damage;
 
-            foreach (Enchantment e in _enchantments) {
+            foreach (Enchantment e in _enchantments)
+            {
                 item._enchantments.Add(e.Copy());
             }
 
-            if (_source != null) {
+            if (_source != null)
+            {
                 item._source = _source.Copy() as TagNodeCompound;
             }
 
@@ -140,10 +140,11 @@ namespace Substrate
         #region INBTObject<Item> Members
 
         /// <inheritdoc/>
-        public Item LoadTree (TagNode tree)
+        public Item LoadTree(TagNode tree)
         {
             TagNodeCompound ctree = tree as TagNodeCompound;
-            if (ctree == null) {
+            if (ctree == null)
+            {
                 return null;
             }
 
@@ -153,12 +154,15 @@ namespace Substrate
             _count = ctree["Count"].ToTagByte();
             _damage = ctree["Damage"].ToTagShort();
 
-            if (ctree.ContainsKey("tag")) {
+            if (ctree.ContainsKey("tag"))
+            {
                 TagNodeCompound tagtree = ctree["tag"].ToTagCompound();
-                if (tagtree.ContainsKey("ench")) {
+                if (tagtree.ContainsKey("ench"))
+                {
                     TagNodeList enchList = tagtree["ench"].ToTagList();
 
-                    foreach (TagNode tag in enchList) {
+                    foreach (TagNode tag in enchList)
+                    {
                         _enchantments.Add(new Enchantment().LoadTree(tag));
                     }
                 }
@@ -170,9 +174,10 @@ namespace Substrate
         }
 
         /// <inheritdoc/>
-        public Item LoadTreeSafe (TagNode tree)
+        public Item LoadTreeSafe(TagNode tree)
         {
-            if (!ValidateTree(tree)) {
+            if (!ValidateTree(tree))
+            {
                 return null;
             }
 
@@ -180,30 +185,34 @@ namespace Substrate
         }
 
         /// <inheritdoc/>
-        public TagNode BuildTree ()
+        public TagNode BuildTree()
         {
             TagNodeCompound tree = new TagNodeCompound();
             tree["id"] = new TagNodeShort(_id);
             tree["Count"] = new TagNodeByte(_count);
             tree["Damage"] = new TagNodeShort(_damage);
 
-            if (_enchantments.Count > 0) {
+            if (_enchantments.Count > 0)
+            {
                 TagNodeList enchList = new TagNodeList(TagType.TAG_COMPOUND);
-                foreach (Enchantment e in _enchantments) {
+                foreach (Enchantment e in _enchantments)
+                {
                     enchList.Add(e.BuildTree());
                 }
 
                 TagNodeCompound tagtree = new TagNodeCompound();
                 tagtree["ench"] = enchList;
 
-                if (_source != null && _source.ContainsKey("tag")) {
+                if (_source != null && _source.ContainsKey("tag"))
+                {
                     tagtree.MergeFrom(_source["tag"].ToTagCompound());
                 }
 
                 tree["tag"] = tagtree;
             }
 
-            if (_source != null) {
+            if (_source != null)
+            {
                 tree.MergeFrom(_source);
             }
 
@@ -211,7 +220,7 @@ namespace Substrate
         }
 
         /// <inheritdoc/>
-        public bool ValidateTree (TagNode tree)
+        public bool ValidateTree(TagNode tree)
         {
             return new NbtVerifier(tree, _schema).Verify();
         }

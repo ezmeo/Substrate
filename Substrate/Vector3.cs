@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Substrate
+﻿namespace Substrate
 {
     public class Vector3
     {

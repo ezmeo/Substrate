@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using Substrate.Core;
 using Substrate.Nbt;
-using Substrate.Core;
 
 namespace Substrate
 {
@@ -28,7 +26,7 @@ namespace Substrate
         /// <remarks>The <paramref name="capacity"/> parameter does not necessarily indicate the true capacity of an item collection.
         /// The player object, for example, contains a conventional inventory, a range of invalid slots, and then equipment.  Capacity in
         /// this case would refer to the highest equipment slot.</remarks>
-        public ItemCollection (int capacity)
+        public ItemCollection(int capacity)
         {
             _capacity = capacity;
             _items = new Dictionary<int, Item>();
@@ -67,7 +65,8 @@ namespace Substrate
 
             set
             {
-                if (slot < 0 || slot >= _capacity) {
+                if (slot < 0 || slot >= _capacity)
+                {
                     return;
                 }
                 _items[slot] = value;
@@ -89,7 +88,7 @@ namespace Substrate
         /// </summary>
         /// <param name="slot">The item slot to check.</param>
         /// <returns>True if an item or stack of items exists in the given slot.</returns>
-        public bool ItemExists (int slot)
+        public bool ItemExists(int slot)
         {
             return _items.ContainsKey(slot);
         }
@@ -99,7 +98,7 @@ namespace Substrate
         /// </summary>
         /// <param name="slot">The item slot to clear.</param>
         /// <returns>True if an item was removed; false otherwise.</returns>
-        public bool Clear (int slot)
+        public bool Clear(int slot)
         {
             return _items.Remove(slot);
         }
@@ -107,7 +106,7 @@ namespace Substrate
         /// <summary>
         /// Removes all items from the item collection.
         /// </summary>
-        public void ClearAllItems ()
+        public void ClearAllItems()
         {
             _items.Clear();
         }
@@ -115,10 +114,11 @@ namespace Substrate
         #region ICopyable<ItemCollection> Members
 
         /// <inheritdoc/>
-        public ItemCollection Copy ()
+        public ItemCollection Copy()
         {
             ItemCollection ic = new ItemCollection(_capacity);
-            foreach (KeyValuePair<int, Item> item in _items) {
+            foreach (KeyValuePair<int, Item> item in _items)
+            {
                 ic[item.Key] = item.Value.Copy();
             }
             return ic;
@@ -129,14 +129,16 @@ namespace Substrate
         #region INBTObject<ItemCollection> Members
 
         /// <inheritdoc/>
-        public ItemCollection LoadTree (TagNode tree)
+        public ItemCollection LoadTree(TagNode tree)
         {
             TagNodeList ltree = tree as TagNodeList;
-            if (ltree == null) {
+            if (ltree == null)
+            {
                 return null;
             }
 
-            foreach (TagNodeCompound item in ltree) {
+            foreach (TagNodeCompound item in ltree)
+            {
                 int slot = item["Slot"].ToTagByte();
                 _items[slot] = new Item().LoadTree(item);
             }
@@ -145,9 +147,10 @@ namespace Substrate
         }
 
         /// <inheritdoc/>
-        public ItemCollection LoadTreeSafe (TagNode tree)
+        public ItemCollection LoadTreeSafe(TagNode tree)
         {
-            if (!ValidateTree(tree)) {
+            if (!ValidateTree(tree))
+            {
                 return null;
             }
 
@@ -155,11 +158,12 @@ namespace Substrate
         }
 
         /// <inheritdoc/>
-        public TagNode BuildTree ()
+        public TagNode BuildTree()
         {
             TagNodeList list = new TagNodeList(TagType.TAG_COMPOUND);
 
-            foreach (KeyValuePair<int, Item> item in _items) {
+            foreach (KeyValuePair<int, Item> item in _items)
+            {
                 TagNodeCompound itemtree = item.Value.BuildTree() as TagNodeCompound;
                 itemtree["Slot"] = new TagNodeByte((byte)item.Key);
                 list.Add(itemtree);
@@ -169,7 +173,7 @@ namespace Substrate
         }
 
         /// <inheritdoc/>
-        public bool ValidateTree (TagNode tree)
+        public bool ValidateTree(TagNode tree)
         {
             return new NbtVerifier(tree, _listSchema).Verify();
         }
