@@ -1,4 +1,6 @@
-﻿namespace Substrate
+﻿using Substrate.Core;
+
+namespace Substrate
 {
     public class AnvilBiomeCollection
     {
