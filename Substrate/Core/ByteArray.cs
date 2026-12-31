@@ -1,4 +1,4 @@
-﻿snamespace Substrate.Core
+﻿namespace Substrate.Core
 {
     public interface IDataArray
 {
