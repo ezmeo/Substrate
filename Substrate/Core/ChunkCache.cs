@@ -8,8 +8,8 @@
     /// the normal LRU cache.  The dirty list is reset when the world is saved, or manually cleared.</remarks>
     public class ChunkCache
     {
-        private LRUCache<ChunkKey, ChunkRef> _cache;
-        private Dictionary<ChunkKey, ChunkRef> _dirty;
+        private readonly LRUCache<ChunkKey, ChunkRef> _cache;
+        private readonly Dictionary<ChunkKey, ChunkRef> _dirty;
 
         /// <summary>
         /// Creates a new <see cref="ChunkCache"/> with the default capacity of 256 chunks.
@@ -25,8 +25,8 @@
         /// <param name="cacheSize">The capacity of the LRU-portion of the cache.</param>
         public ChunkCache(int cacheSize)
         {
-            _cache = new LRUCache<ChunkKey, ChunkRef>(cacheSize);
-            _dirty = new Dictionary<ChunkKey, ChunkRef>();
+            _cache = new(cacheSize);
+            _dirty = [];
 
             _cache.RemoveCacheValue += EvictionHandler;
         }
@@ -42,12 +42,11 @@
         /// to make room for the new chunk.  If the chunk is present in the dirty list, it will be removed.</remarks>
         public bool Insert(ChunkRef chunk)
         {
-            ChunkKey key = new ChunkKey(chunk.X, chunk.Z);
+            ChunkKey key = new(chunk.X, chunk.Z);
 
             _dirty.Remove(key);
 
-            ChunkRef c;
-            if (!_cache.TryGetValue(key, out c))
+            if (!_cache.TryGetValue(key, out ChunkRef c))
             {
                 _cache[key] = chunk;
                 return true;
@@ -77,8 +76,7 @@
         /// LRU list, making future eviction less likely.</remarks>
         public ChunkRef Fetch(ChunkKey key)
         {
-            ChunkRef c;
-            if (_dirty.TryGetValue(key, out c))
+            if (_dirty.TryGetValue(key, out ChunkRef c))
             {
                 return c;
             }

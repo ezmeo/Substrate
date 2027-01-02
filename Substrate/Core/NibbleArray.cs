@@ -3,7 +3,7 @@
 
     public class NibbleArray : IDataArray, ICopyable<NibbleArray>
     {
-        private readonly byte[] _data = null;
+        private readonly byte[]? _data = null;
 
         public NibbleArray(int length)
         {

@@ -2,17 +2,17 @@
 {
     public struct RegionKey : IEquatable<RegionKey>
     {
-        public static RegionKey InvalidRegion = new RegionKey(int.MinValue, int.MinValue);
+        public static RegionKey InvalidRegion = new(int.MinValue, int.MinValue);
 
         readonly int rx;
         readonly int rz;
 
-        public int X
+        public readonly int X
         {
             get { return rx; }
         }
 
-        public int Z
+        public readonly int Z
         {
             get { return rz; }
         }
@@ -25,10 +25,10 @@
 
         public bool Equals(RegionKey ck)
         {
-            return this.rx == ck.rx && this.rz == ck.rz;
+            return rx == ck.rx && rz == ck.rz;
         }
 
-        public override bool Equals(Object o)
+        public override bool Equals(object o)
         {
             try
             {

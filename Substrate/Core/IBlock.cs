@@ -1,31 +1,5 @@
-﻿namespace Substrate.Core
+namespace Substrate.Core
 {
-    /// <summary>
-    /// Represents the cardinal direction of a block collection's neighboring collection.
-    /// </summary>
-    public enum BlockCollectionEdge
-    {
-        /// <summary>
-        /// Refers to a chunk/collection to the east of the current chunk/collection.
-        /// </summary>
-        EAST = 0,
-
-        /// <summary>
-        /// Refers to a chunk/collection to the north of the current chunk/collection.
-        /// </summary>
-        NORTH = 1,
-
-        /// <summary>
-        /// Refers to a chunk/collection to the west of the current chunk/collection.
-        /// </summary>
-        WEST = 2,
-
-        /// <summary>
-        /// Refers to a chunk/collection to the south of the current chunk/collection.
-        /// </summary>
-        SOUTH = 3
-    }
-
     /// <summary>
     /// A basic block type.
     /// </summary>
@@ -41,7 +15,7 @@
         /// </summary>
         int ID { get; set; }
     }
-
+    
     /// <summary>
     /// A block type supporting a data field.
     /// </summary>
@@ -166,20 +140,6 @@
     /// A version-1.0-compatible reference type supporting data, lighting, properties, and active tick state.
     /// </summary>
     public interface IVersion10BlockRef : IAlphaBlockRef, IActiveBlock
-    {
-    }
-
-    /// <summary>
-    /// Provides a common interface for block containers that provide global management.
-    /// </summary>
-    public interface IBlockManager : IAlphaBlockCollection
-    {
-    }
-
-    /// <summary>
-    /// Provides a common interface for block containers that provide global management, extended through Version 1.0 capabilities.
-    /// </summary>
-    public interface IVersion10BlockManager : IBlockManager, IActiveBlockCollection
     {
     }
 }

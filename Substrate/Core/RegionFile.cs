@@ -80,7 +80,6 @@ namespace Substrate.Core
                     lock (fileLock)
                     {
                         file.Close();
-                        //file = null;
                     }
                 }
             }
@@ -204,8 +203,8 @@ namespace Substrate.Core
             }
             catch (IOException e)
             {
-                System.Console.WriteLine(e.Message);
-                System.Console.WriteLine(e.StackTrace);
+                Console.WriteLine(e.Message);
+                Console.WriteLine(e.StackTrace);
             }
         }
 
@@ -226,7 +225,9 @@ namespace Substrate.Core
         // various small debug printing helpers
         private static void Debug(string str)
         {
-            //        System.Consle.Write(str);
+#if DEBUG
+            Console.Write(str);
+#endif
         }
 
         private static void Debugln(string str)
@@ -253,7 +254,7 @@ namespace Substrate.Core
          * gets an (uncompressed) stream representing the chunk data returns null if
          * the chunk is not found or an error occurs
          */
-        public Stream GetChunkDataInputStream(int x, int z)
+        public Stream? GetChunkDataInputStream(int x, int z)
         {
             if (_disposed)
             {
@@ -363,7 +364,7 @@ namespace Substrate.Core
             return new ZLibStream(new ChunkBuffer(this, x, z), CompressionMode.Compress);
         }
 
-        public Stream GetChunkDataOutputStream(int x, int z, int timestamp)
+        public Stream? GetChunkDataOutputStream(int x, int z, int timestamp)
         {
             if (OutOfBounds(x, z)) return null;
 

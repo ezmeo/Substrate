@@ -1,52 +1,5 @@
-﻿namespace Substrate.Core
+namespace Substrate.Core
 {
-
-    /// <summary>
-    /// Provides a common interface for accessing Alpha-compatible chunk data.
-    /// </summary>
-    public interface IChunk
-    {
-        /// <summary>
-        /// Gets the global X-coordinate of a chunk.
-        /// </summary>
-        int X { get; }
-
-        /// <summary>
-        /// Gets the global Z-coordinate of a chunk.
-        /// </summary>
-        int Z { get; }
-
-        /// <summary>
-        /// Gets access to an <see cref="AlphaBlockCollection"/> representing all block data of a chunk.
-        /// </summary>
-        AlphaBlockCollection Blocks { get; }
-
-        /// <summary>
-        /// Gets access to an <see cref="EntityCollection"/> representing all entity data of a chunk.
-        /// </summary>
-        EntityCollection Entities { get; }
-
-        /// <summary>
-        /// Gets access to an <see cref="AnvilBiomeCollection"/> representing all biome data of a chunk.
-        /// </summary>
-        AnvilBiomeCollection Biomes { get; }
-
-        /// <summary>
-        /// Gets or sets the flag indicating that the terrain generator has created terrain features.
-        /// </summary>
-        /// <remarks>Terrain features include ores, water and lava sources, dungeons, trees, flowers, etc.</remarks>
-        bool IsTerrainPopulated { get; set; }
-
-        void SetLocation(int x, int z);
-
-        /// <summary>
-        /// Writes out the chunk's data to an output stream.
-        /// </summary>
-        /// <param name="outStream">A valid, open output stream.</param>
-        /// <returns>True if the chunk could be saved; false otherwise.</returns>
-        bool Save(Stream outStream);
-    }
-
     /// <summary>
     /// Provides a common interface to any object that acts as a physical or abstract chunk container.
     /// </summary>
@@ -98,7 +51,7 @@
         /// <param name="cx">The container-local X-coordinate of a chunk.</param>
         /// <param name="cz">The container-local Z-coordinate of a chunk.</param>
         /// <returns>A <see cref="IChunk"/> for the given coordinates, or null if no chunk exists at those coordinates.</returns>
-        IChunk GetChunk(int cx, int cz);
+        IChunk? GetChunk(int cx, int cz);
 
         /// <summary>
         /// Gets a <see cref="ChunkRef"/> binding a chunk to this container for the given container-local coordinates.
@@ -107,7 +60,7 @@
         /// <param name="cz">The container-local Z-coordinate of a chunk.</param>
         /// <returns>A <see cref="ChunkRef"/> for the given coordinates binding a <see cref="IChunk"/> to this container, or null if
         /// no chunk exists at the given coordinates.</returns>
-        ChunkRef GetChunkRef(int cx, int cz);
+        ChunkRef? GetChunkRef(int cx, int cz);
 
         /// <summary>
         /// Creates an empty chunk at the given coordinates, if no chunk previously exists.
@@ -117,7 +70,7 @@
         /// <returns>A <see cref="ChunkRef"/> for the newly created chunk if no previous chunk existed; a <see cref="ChunkRef"/> 
         /// to the existing chunk otherwise.</returns>
         /// <remarks>This method ensures that an empty/default chunk is written out to the underlying data store before returning.</remarks>
-        ChunkRef CreateChunk(int cx, int cz);
+        ChunkRef? CreateChunk(int cx, int cz);
 
         /// <summary>
         /// Saves an unwrapped <see cref="IChunk"/> to the container at the given container-local coordinates.
@@ -132,7 +85,7 @@
         /// other <see cref="ChunkRef"/> is written to the underlying data store with invalid coordinates.</para>
         /// <para>The <see cref="ChunkRef"/> specification is designed to avoid this situation from occuring, but
         /// class hierarchy extensions could violate these safeguards.</para></remarks>
-        ChunkRef SetChunk(int cx, int cz, IChunk chunk);
+        ChunkRef? SetChunk(int cx, int cz, IChunk chunk);
 
         /// <summary>
         /// Checks if a chunk exists at the given container-local coordinates.
@@ -170,13 +123,5 @@
         /// <remarks>If a container does not support this property, it is expected to throw <see cref="ArgumentOutOfRangeException"/>
         /// for any action on out-of-bounds coordinates.</remarks>
         bool CanDelegateCoordinates { get; }
-    }
-
-    /// <summary>
-    /// Provides a common interface for chunk containers that provide global management.
-    /// </summary>
-    public interface IChunkManager : IChunkContainer, IEnumerable<ChunkRef>
-    {
-
     }
 }

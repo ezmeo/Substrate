@@ -6,13 +6,18 @@ namespace Substrate.Core
     /// <summary>
     /// Manages the regions of a Beta-compatible world.
     /// </summary>
-    public abstract class RegionManager : IRegionManager
+    /// <remarks>
+    /// Creates a new instance of a <see cref="RegionManager"/> for the given region directory and chunk cache.
+    /// </remarks>
+    /// <param name="regionDir">The path to a directory containing region files.</param>
+    /// <param name="cache">The shared chunk cache to hold chunk data in.</param>
+    public abstract partial class RegionManager(string regionDir, ChunkCache cache) : IRegionManager
     {
-        protected string _regionPath;
+        protected string _regionPath = regionDir;
 
-        protected Dictionary<RegionKey, IRegion> _cache;
+        protected Dictionary<RegionKey, IRegion> _cache = new Dictionary<RegionKey, IRegion>();
 
-        protected ChunkCache _chunkCache;
+        protected ChunkCache _chunkCache = cache;
 
 
         protected abstract IRegion CreateRegionCore(int rx, int rz);
@@ -23,27 +28,14 @@ namespace Substrate.Core
 
         public abstract IRegion GetRegion(string filename);
 
-        /// <summary>
-        /// Creates a new instance of a <see cref="RegionManager"/> for the given region directory and chunk cache.
-        /// </summary>
-        /// <param name="regionDir">The path to a directory containing region files.</param>
-        /// <param name="cache">The shared chunk cache to hold chunk data in.</param>
-        public RegionManager(string regionDir, ChunkCache cache)
-        {
-            _regionPath = regionDir;
-            _chunkCache = cache;
-            _cache = new Dictionary<RegionKey, IRegion>();
-        }
-
         /// <inherits />
         public IRegion GetRegion(int rx, int rz)
         {
-            RegionKey k = new RegionKey(rx, rz);
-            IRegion r;
+            RegionKey k = new(rx, rz);
 
             try
             {
-                if (_cache.TryGetValue(k, out r) == false)
+                if (_cache.TryGetValue(k, out IRegion r) == false)
                 {
                     r = CreateRegionCore(rx, rz);
                     _cache.Add(k, r);
@@ -70,7 +62,7 @@ namespace Substrate.Core
             IRegion r = GetRegion(rx, rz);
             if (r == null)
             {
-                string fp = "r." + rx + "." + rz + ".mca";
+                //string rp = "r." + rx + "." + rz + ".mca";
                 using (RegionFile rf = CreateRegionFileCore(rx, rz))
                 {
 
@@ -78,7 +70,7 @@ namespace Substrate.Core
 
                 r = CreateRegionCore(rx, rz);
 
-                RegionKey k = new RegionKey(rx, rz);
+                RegionKey k = new(rx, rz);
                 _cache[k] = r;
             }
 
@@ -104,7 +96,7 @@ namespace Substrate.Core
                 return false;
             }
 
-            RegionKey k = new RegionKey(rx, rz);
+            RegionKey k = new(rx, rz);
             _cache.Remove(k);
 
             DeleteRegionCore(r);
@@ -149,14 +141,14 @@ namespace Substrate.Core
         #endregion
 
 
-        private struct Enumerator : IEnumerator<IRegion>
+        private partial struct Enumerator : IEnumerator<IRegion>
         {
-            private List<IRegion> _regions;
+            private readonly List<IRegion> _regions;
             private int _pos;
 
             public Enumerator(RegionManager rm)
             {
-                _regions = new List<IRegion>();
+                _regions = [];
                 _pos = -1;
 
                 if (!Directory.Exists(rm.GetRegionPath()))
@@ -164,7 +156,7 @@ namespace Substrate.Core
                     throw new DirectoryNotFoundException();
                 }
 
-                List<string> files = new List<string>(Directory.GetFiles(rm.GetRegionPath()));
+                List<string> files = [.. Directory.GetFiles(rm.GetRegionPath())];
                 _regions.Capacity = files.Count;
 
                 files.Sort(RegionSort);
@@ -186,7 +178,7 @@ namespace Substrate.Core
             public bool MoveNext()
             {
                 _pos++;
-                return (_pos < _regions.Count);
+                return _pos < _regions.Count;
             }
 
             public void Reset()
@@ -227,9 +219,9 @@ namespace Substrate.Core
                 }
             }
 
-            private int RegionSort(string A, string B)
+            private readonly int RegionSort(string A, string B)
             {
-                Regex R = new Regex(".+r\\.(?<x>-?\\d+)\\.(?<y>-?\\d+)\\.(mca|mcr)", RegexOptions.None);
+                Regex R = RegionFileName();
                 Match MC = R.Match(A);
                 if (!MC.Success)
                     return 0;
@@ -255,6 +247,9 @@ namespace Substrate.Core
 
                 return 0;
             }
+
+            [GeneratedRegex(".+r\\.(?<x>-?\\d+)\\.(?<y>-?\\d+)\\.(mca|mcr)", RegexOptions.None)]
+            private static partial Regex RegionFileName();
         }
 
     }

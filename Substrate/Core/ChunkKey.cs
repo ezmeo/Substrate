@@ -13,10 +13,10 @@
 
         public bool Equals(ChunkKey ck)
         {
-            return this.cx == ck.cx && this.cz == ck.cz;
+            return cx == ck.cx && cz == ck.cz;
         }
 
-        public override bool Equals(Object o)
+        public override bool Equals(object o)
         {
             try
             {

@@ -1,4 +1,5 @@
 ﻿using Substrate.Nbt;
+using System.Diagnostics;
 
 namespace Substrate.Core
 {
@@ -6,11 +7,12 @@ namespace Substrate.Core
 
     public class BlockTileEntities
     {
-        private IDataArray3 _blocks;
-        private TagNodeList _tileEntities;
+        private readonly IDataArray3 _blocks;
+        private readonly TagNodeList _tileEntities;
 
         private Dictionary<BlockKey, TagNodeCompound> _tileEntityTable;
 
+        [field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public event BlockCoordinateHandler TranslateCoordinates;
 
         public BlockTileEntities(IDataArray3 blocks, TagNodeList tileEntities)
@@ -29,15 +31,13 @@ namespace Substrate.Core
             BuildTileEntityCache();
         }
 
-        public TileEntity GetTileEntity(int x, int y, int z)
+        public TileEntity? GetTileEntity(int x, int y, int z)
         {
             BlockKey key = (TranslateCoordinates != null)
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound te;
-
-            if (!_tileEntityTable.TryGetValue(key, out te))
+            if (!_tileEntityTable.TryGetValue(key, out TagNodeCompound te))
             {
                 return null;
             }
@@ -47,8 +47,7 @@ namespace Substrate.Core
 
         public void SetTileEntity(int x, int y, int z, TileEntity te)
         {
-            BlockInfoEx info = BlockInfo.BlockTable[_blocks[x, y, z]] as BlockInfoEx;
-            if (info != null)
+            if (BlockInfo.BlockTable[_blocks[x, y, z]] is BlockInfoEx info)
             {
                 if (te.GetType() != TileEntityFactory.Lookup(info.TileEntityName))
                     throw new ArgumentException("The TileEntity type is not valid for this block.", "te");
@@ -58,9 +57,7 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound oldte;
-
-            if (_tileEntityTable.TryGetValue(key, out oldte))
+            if (_tileEntityTable.TryGetValue(key, out TagNodeCompound oldte))
             {
                 _tileEntities.Remove(oldte);
             }
@@ -77,25 +74,17 @@ namespace Substrate.Core
 
         public void CreateTileEntity(int x, int y, int z)
         {
-            BlockInfoEx info = BlockInfo.BlockTable[_blocks[x, y, z]] as BlockInfoEx;
-            if (info == null)
+            if (BlockInfo.BlockTable[_blocks[x, y, z]] is not BlockInfoEx info)
             {
                 throw new InvalidOperationException("The given block is of a type that does not support TileEntities.");
             }
 
-            TileEntity te = TileEntityFactory.Create(info.TileEntityName);
-            if (te == null)
-            {
-                throw new UnknownTileEntityException("The TileEntity type '" + info.TileEntityName + "' has not been registered with the TileEntityFactory.");
-            }
-
+            TileEntity te = TileEntityFactory.Create(info.TileEntityName) ?? throw new UnknownTileEntityException("The TileEntity type '" + info.TileEntityName + "' has not been registered with the TileEntityFactory.");
             BlockKey key = (TranslateCoordinates != null)
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound oldte;
-
-            if (_tileEntityTable.TryGetValue(key, out oldte))
+            if (_tileEntityTable.TryGetValue(key, out TagNodeCompound oldte))
             {
                 _tileEntities.Remove(oldte);
             }
@@ -116,9 +105,7 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound te;
-
-            if (!_tileEntityTable.TryGetValue(key, out te))
+            if (!_tileEntityTable.TryGetValue(key, out TagNodeCompound te))
             {
                 return;
             }
@@ -129,15 +116,15 @@ namespace Substrate.Core
 
         private void BuildTileEntityCache()
         {
-            _tileEntityTable = new Dictionary<BlockKey, TagNodeCompound>();
+            _tileEntityTable = [];
 
-            foreach (TagNodeCompound te in _tileEntities)
+            foreach (TagNodeCompound te in _tileEntities.Cast<TagNodeCompound>())
             {
                 int tex = te["x"].ToTagInt();
                 int tey = te["y"].ToTagInt();
                 int tez = te["z"].ToTagInt();
 
-                BlockKey key = new BlockKey(tex, tey, tez);
+                BlockKey key = new(tex, tey, tez);
                 _tileEntityTable[key] = te;
             }
         }

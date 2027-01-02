@@ -4,7 +4,7 @@ namespace Substrate.Core
 {
     internal class IndexedLinkedList<T> : ICollection<T>, ICollection
     {
-        private LinkedList<T> _list;
+        private readonly LinkedList<T> _list;
         private Dictionary<T, LinkedListNode<T>> _index;
 
         public T First
@@ -20,7 +20,7 @@ namespace Substrate.Core
         public IndexedLinkedList()
         {
             _list = new LinkedList<T>();
-            _index = new Dictionary<T, LinkedListNode<T>>();
+            _index = [];
         }
 
         public void AddFirst(T value)
@@ -77,8 +77,7 @@ namespace Substrate.Core
 
         public bool Remove(T value)
         {
-            LinkedListNode<T> node;
-            if (_index.TryGetValue(value, out node))
+            if (_index.TryGetValue(value, out LinkedListNode<T> node))
             {
                 _index.Remove(value);
                 _list.Remove(node);

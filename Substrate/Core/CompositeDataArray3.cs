@@ -2,7 +2,7 @@
 {
     public class CompositeDataArray3 : IDataArray3
     {
-        private IDataArray3[] _sections;
+        private readonly IDataArray3[] _sections;
 
         public CompositeDataArray3(IDataArray3[] sections)
         {

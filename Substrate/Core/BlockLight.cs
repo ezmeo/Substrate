@@ -1,37 +1,31 @@
 ﻿using System.Collections;
+using System.Diagnostics;
 
 namespace Substrate.Core
 {
     public class BlockLight
     {
-        private struct LightRecord
+        private struct LightRecord(int _x, int _y, int _z, int s)
         {
-            public int x;
-            public int y;
-            public int z;
-            public int str;
-
-            public LightRecord(int _x, int _y, int _z, int s)
-            {
-                x = _x;
-                y = _y;
-                z = _z;
-                str = s;
-            }
+            public int x = _x;
+            public int y = _y;
+            public int z = _z;
+            public int str = s;
         }
 
         private readonly int _xdim;
         private readonly int _ydim;
         private readonly int _zdim;
 
-        private IBoundedLitBlockCollection _blockset;
+        private readonly IBoundedLitBlockCollection _blockset;
 
         // Maintains internal state of multi-block relighting algorithms
-        private BitArray _lightbit;
+        private readonly BitArray _lightbit;
         private Queue<BlockKey> _update;
 
         public delegate IBoundedLitBlockCollection NeighborLookupHandler(int relx, int rely, int relz);
 
+        [field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public event NeighborLookupHandler ResolveNeighbor;
 
         public BlockLight(IBoundedLitBlockCollection blockset)
@@ -60,7 +54,7 @@ namespace Substrate.Core
 
         public void UpdateBlockLight(int lx, int ly, int lz)
         {
-            BlockKey primary = new BlockKey(lx, ly, lz);
+            BlockKey primary = new(lx, ly, lz);
             _update.Enqueue(primary);
 
             //BlockInfo info = _blockset.GetInfo(lx, ly, lz);
@@ -86,7 +80,7 @@ namespace Substrate.Core
 
         public void UpdateBlockSkyLight(int lx, int ly, int lz)
         {
-            BlockKey primary = new BlockKey(lx, ly, lz);
+            BlockKey primary = new(lx, ly, lz);
             _update.Enqueue(primary);
 
             UpdateBlockSkyLight();
@@ -545,7 +539,7 @@ namespace Substrate.Core
             int ydim = _ydim;
             int zdim = _zdim;
 
-            Queue<LightRecord> spread = new Queue<LightRecord>();
+            Queue<LightRecord> spread = new();
             if (ly > 0)
             {
                 spread.Enqueue(new LightRecord(lx, ly - 1, lz, primary.Luminance - 1));
@@ -624,7 +618,7 @@ namespace Substrate.Core
                 return;
             }
 
-            Queue<LightRecord> spread = new Queue<LightRecord>();
+            Queue<LightRecord> spread = new();
 
             int xdim = _xdim;
             int ydim = _ydim;
@@ -773,124 +767,109 @@ namespace Substrate.Core
         }
 
 
-        private IBoundedLitBlockCollection LocalChunk(int lx, int ly, int lz)
+        private IBoundedLitBlockCollection? LocalChunk(int lx, int ly, int lz)
         {
-            if (ly < 0 || ly >= _ydim)
-            {
-                return null;
-            }
-
-            if (lx < 0)
-            {
-                if (lz < 0)
-                {
-                    return OnResolveNeighbor(-1, 0, -1);
-                }
-                else if (lz >= _zdim)
-                {
-                    return OnResolveNeighbor(-1, 0, 1);
-                }
-                return OnResolveNeighbor(-1, 0, 0);
-            }
-            else if (lx >= _xdim)
-            {
-                if (lz < 0)
-                {
-                    return OnResolveNeighbor(1, 0, -1);
-                }
-                else if (lz >= _zdim)
-                {
-                    return OnResolveNeighbor(1, 0, 1);
-                }
-                return OnResolveNeighbor(1, 0, 0);
-            }
+            IBoundedLitBlockCollection? ret;
+            if (ly < 0 || ly >= _ydim) { ret = null; }
             else
             {
-                if (lz < 0)
+                if (lx < 0)
                 {
-                    return OnResolveNeighbor(0, 0, -1);
+                    if (lz < 0) { ret = OnResolveNeighbor(-1, 0, -1); }
+                    else if (lz >= _zdim) { ret = OnResolveNeighbor(-1, 0, 1); }
+                    else { ret = OnResolveNeighbor(-1, 0, 0); }
                 }
-                else if (lz >= _zdim)
+                else
                 {
-                    return OnResolveNeighbor(0, 0, 1);
+                    if (lx >= _xdim)
+                    {
+                        if (lz < 0) { ret = OnResolveNeighbor(1, 0, -1); }
+                        else if (lz >= _zdim) { ret = OnResolveNeighbor(1, 0, 1); }
+                        else { ret = OnResolveNeighbor(1, 0, 0); }
+                    }
+                    else
+                    {
+                        if (lz < 0) { ret = OnResolveNeighbor(0, 0, -1); }
+                        else
+                        {
+                            if (lz >= _zdim) { ret = OnResolveNeighbor(0, 0, 1); }
+                            else { ret = _blockset; }
+                        }
+                    }
                 }
-                return _blockset;
             }
+            return ret;
         }
 
         private int NeighborLight(IBoundedLitBlockCollection[,] chunkMap, int x, int y, int z)
         {
-            if (y < 0 || y >= _ydim)
+            int ret;
+            if (y < 0 || y >= _ydim) { ret = 0; }
+            else
             {
-                return 0;
+                int xdim = _xdim;
+                int zdim = _zdim;
+
+                int xi = x + xdim;
+                int zi = z + zdim;
+
+                IBoundedLitBlockCollection src = chunkMap[xi / xdim, zi / zdim];
+                if (src == null)
+                {
+                    ret = 0;
+                }
+                else
+                {
+                    x = xi % xdim;
+                    z = zi % zdim;
+
+                    BlockInfo info = src.GetInfo(x, y, z);
+                    if (!info.TransmitsLight) { ret = info.Luminance; }
+                    else
+                    {
+                        int light = src.GetBlockLight(x, y, z);
+                        ret = Math.Max((info.Opacity > 0) ? light : light - 1, info.Luminance - 1);
+                    }
+                }
             }
-
-            int xdim = _xdim;
-            int zdim = _zdim;
-
-            int xi = x + xdim;
-            int zi = z + zdim;
-
-            IBoundedLitBlockCollection src = chunkMap[xi / xdim, zi / zdim];
-            if (src == null)
-            {
-                return 0;
-            }
-
-            x = xi % xdim;
-            z = zi % zdim;
-
-            BlockInfo info = src.GetInfo(x, y, z);
-            if (!info.TransmitsLight)
-            {
-                return info.Luminance;
-            }
-
-            int light = src.GetBlockLight(x, y, z);
-
-            return Math.Max((info.Opacity > 0) ? light : light - 1, info.Luminance - 1);
+            return ret;
         }
 
         private int NeighborSkyLight(IBoundedLitBlockCollection[,] chunkMap, int x, int y, int z)
         {
-            if (y < 0 || y >= _ydim)
+            int ret;
+            if (y < 0 || y >= _ydim) { ret = 0; }
+            else
             {
-                return 0;
+                int xdim = _xdim;
+                int zdim = _zdim;
+
+                int xi = x + xdim;
+                int zi = z + zdim;
+
+                IBoundedLitBlockCollection src = chunkMap[xi / xdim, zi / zdim];
+                if (src == null) { ret = 0; }
+                else
+                {
+                    x = xi % xdim;
+                    z = zi % zdim;
+
+                    BlockInfo info = src.GetInfo(x, y, z);
+                    if (!info.TransmitsLight) { ret = BlockInfo.MIN_LUMINANCE; }
+                    else
+                    {
+                        int light = src.GetSkyLight(x, y, z);
+                        ret = (info.Opacity > 0) ? light : light - 1;
+                    }
+                }
             }
-
-            int xdim = _xdim;
-            int zdim = _zdim;
-
-            int xi = x + xdim;
-            int zi = z + zdim;
-
-            IBoundedLitBlockCollection src = chunkMap[xi / xdim, zi / zdim];
-            if (src == null)
-            {
-                return 0;
-            }
-
-            x = xi % xdim;
-            z = zi % zdim;
-
-            BlockInfo info = src.GetInfo(x, y, z);
-            if (!info.TransmitsLight)
-            {
-                return BlockInfo.MIN_LUMINANCE;
-            }
-
-            int light = src.GetSkyLight(x, y, z);
-
-            return (info.Opacity > 0) ? light : light - 1;
+            return ret;
         }
 
         private int NeighborHeight(int x, int z)
         {
             IBoundedLitBlockCollection src = LocalChunk(x, 0, z);
-            if (src == null)
-            {
-                return _ydim - 1;
-            }
+            if (src == null) { return _ydim - 1; }
 
             x = (x + _xdim * 2) % _xdim;
             z = (z + _zdim * 2) % _zdim;
@@ -977,7 +956,7 @@ namespace Substrate.Core
         }
 
 
-        private IBoundedLitBlockCollection OnResolveNeighbor(int relX, int relY, int relZ)
+        private IBoundedLitBlockCollection? OnResolveNeighbor(int relX, int relY, int relZ)
         {
             if (ResolveNeighbor != null)
             {
@@ -1000,7 +979,5 @@ namespace Substrate.Core
 
             return null;
         }
-
-
     }
 }

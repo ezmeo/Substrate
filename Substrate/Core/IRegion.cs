@@ -32,7 +32,7 @@ namespace Substrate.Core
         /// <param name="lcx">The local X-coordinate of a chunk within the region.</param>
         /// <param name="lcz">The local Z-coordinate of a chunk within the region.</param>
         /// <returns>An <see cref="NbtTree"/> for a local chunk, or null if there is no chunk at the given coordinates.</returns>
-        NbtTree GetChunkTree(int lcx, int lcz);
+        NbtTree? GetChunkTree(int lcx, int lcz);
 
         /// <summary>
         /// Saves an <see cref="NbtTree"/> for a chunk back to the region's data store at the given local coordinates.
@@ -64,7 +64,7 @@ namespace Substrate.Core
         /// <param name="lcz">The local Z-coordinate of the chunk to replace within the region.</param>
         /// <returns>An output stream that can be written to on demand.</returns>
         /// <remarks>There is no guarantee that any data will be saved until the stream is closed.</remarks>
-        Stream GetChunkOutStream(int lcx, int lcz);
+        Stream? GetChunkOutStream(int lcx, int lcz);
 
         /// <summary>
         /// Returns the count of valid chunks stored in this region.
@@ -82,7 +82,7 @@ namespace Substrate.Core
         /// as being out of bounds, the lookup will be delegated to the correct region and the lookup will be performed there
         /// instead.  This allows any <see cref="Region"/> to perform a similar task to <see cref="RegionChunkManager"/>, but with a
         /// region-local frame of reference instead of a global frame of reference.</remarks>
-        ChunkRef GetChunkRef(int lcx, int lcz);
+        ChunkRef? GetChunkRef(int lcx, int lcz);
 
         /// <summary>
         /// Creates a new chunk at the given local coordinates relative to this region and returns a new <see cref="ChunkRef"/> for it.
@@ -92,7 +92,7 @@ namespace Substrate.Core
         /// <returns>A <see cref="ChunkRef"/> for the newly created chunk.</returns>
         /// <remarks>If the local coordinates are out of bounds for this region, the action will be forwarded to the correct region
         /// transparently.</remarks>
-        ChunkRef CreateChunk(int lcx, int lcz);
+        ChunkRef? CreateChunk(int lcx, int lcz);
 
         /// <summary>
         /// Gets the timestamp of a chunk from the underlying region file.
@@ -112,44 +112,5 @@ namespace Substrate.Core
         /// <remarks>This function will only update the timestamp of the chunk slot in the underlying region file.  It will not update
         /// any timestamp information in the chunk data itself.</remarks>
         void SetChunkTimestamp(int lcx, int lcz, int timestamp);
-    }
-
-    public interface IRegionContainer
-    {
-        /// <summary>
-        /// Determines if a region exists at the given coordinates.
-        /// </summary>
-        /// <param name="rx">The global X-coordinate of a region.</param>
-        /// <param name="rz">The global Z-coordinate of a region.</param>
-        /// <returns>True if a region exists at the given global region coordinates; false otherwise.</returns>
-        bool RegionExists(int rx, int rz);
-
-        /// <summary>
-        /// Gets an <see cref="IRegion"/> for the given region filename.
-        /// </summary>
-        /// <param name="filename">The filename of the region to get.</param>
-        /// <returns>A <see cref="IRegion"/> corresponding to the coordinates encoded in the filename.</returns>
-        IRegion GetRegion(int rx, int rz);
-
-        /// <summary>
-        /// Creates a new empty region at the given coordinates, if no region exists.
-        /// </summary>
-        /// <param name="rx">The global X-coordinate of a region.</param>
-        /// <param name="rz">The global Z-coordinate of a region.</param>
-        /// <returns>A new empty <see cref="IRegion"/> object for the given coordinates, or an existing <see cref="IRegion"/> if one exists.</returns>
-        IRegion CreateRegion(int rx, int rz);
-
-        /// <summary>
-        /// Deletes a region at the given coordinates.
-        /// </summary>
-        /// <param name="rx">The global X-coordinate of a region.</param>
-        /// <param name="rz">The global Z-coordinate of a region.</param>
-        /// <returns>True if a region was deleted; false otherwise.</returns>
-        bool DeleteRegion(int rx, int rz);
-    }
-
-    public interface IRegionManager : IRegionContainer, IEnumerable<IRegion>
-    {
-
     }
 }

@@ -2,10 +2,10 @@
 {
     public class FusedDataArray3 : IDataArray3
     {
-        private IDataArray3 _array0;
-        private IDataArray3 _array1;
+        private readonly IDataArray3 _array0;
+        private readonly IDataArray3 _array1;
 
-        private int _mask1;
+        private readonly int _mask1;
 
         public FusedDataArray3(IDataArray3 array0, IDataArray3 array1)
         {

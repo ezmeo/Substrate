@@ -16,11 +16,11 @@
 
             while (cx < 0)
             {
-                cx += (64 * 64);
+                cx += 64 * 64;
             }
             while (cz < 0)
             {
-                cz += (64 * 64);
+                cz += 64 * 64;
             }
 
             string dir1 = Base36.Encode(cx % 64);

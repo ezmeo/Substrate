@@ -1,4 +1,5 @@
 ﻿using Substrate.Nbt;
+using System.Diagnostics;
 
 namespace Substrate.Core
 {
@@ -9,6 +10,7 @@ namespace Substrate.Core
 
         private Dictionary<BlockKey, TagNodeCompound> _tileTickTable;
 
+        [field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public event BlockCoordinateHandler TranslateCoordinates;
 
         public BlockTileTicks(IDataArray3 blocks, TagNodeList tileTicks)
@@ -33,9 +35,7 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound te;
-
-            if (!_tileTickTable.TryGetValue(key, out te))
+            if (!_tileTickTable.TryGetValue(key, out TagNodeCompound te))
             {
                 return 0;
             }
@@ -52,11 +52,9 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound te;
-
-            if (!_tileTickTable.TryGetValue(key, out te))
+            if (!_tileTickTable.TryGetValue(key, out TagNodeCompound te))
             {
-                TileTick tt = new TileTick()
+                TileTick tt = new()
                 {
                     ID = _blocks[x, y, z],
                     Ticks = tickValue,
@@ -81,9 +79,7 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound te;
-
-            if (!_tileTickTable.TryGetValue(key, out te))
+            if (!_tileTickTable.TryGetValue(key, out TagNodeCompound te))
             {
                 return null;
             }
@@ -107,9 +103,7 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound oldte;
-
-            if (_tileTickTable.TryGetValue(key, out oldte))
+            if (_tileTickTable.TryGetValue(key, out TagNodeCompound oldte))
             {
                 _tileTicks.Remove(oldte);
             }
@@ -126,7 +120,7 @@ namespace Substrate.Core
 
         public void CreateTileTick(int x, int y, int z)
         {
-            TileTick te = new TileTick()
+            TileTick te = new()
             {
                 ID = _blocks[x, y, z],
             };
@@ -135,9 +129,7 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound oldte;
-
-            if (_tileTickTable.TryGetValue(key, out oldte))
+            if (_tileTickTable.TryGetValue(key, out TagNodeCompound oldte))
             {
                 _tileTicks.Remove(oldte);
             }
@@ -158,9 +150,7 @@ namespace Substrate.Core
                 ? TranslateCoordinates(x, y, z)
                 : new BlockKey(x, y, z);
 
-            TagNodeCompound te;
-
-            if (!_tileTickTable.TryGetValue(key, out te))
+            if (!_tileTickTable.TryGetValue(key, out TagNodeCompound te))
             {
                 return;
             }
@@ -171,15 +161,15 @@ namespace Substrate.Core
 
         private void BuildTileTickCache()
         {
-            _tileTickTable = new Dictionary<BlockKey, TagNodeCompound>();
+            _tileTickTable = [];
 
-            foreach (TagNodeCompound te in _tileTicks)
+            foreach (TagNodeCompound te in _tileTicks.Cast<TagNodeCompound>())
             {
                 int tex = te["x"].ToTagInt();
                 int tey = te["y"].ToTagInt();
                 int tez = te["z"].ToTagInt();
 
-                BlockKey key = new BlockKey(tex, tey, tez);
+                BlockKey key = new(tex, tey, tez);
                 _tileTickTable[key] = te;
             }
         }

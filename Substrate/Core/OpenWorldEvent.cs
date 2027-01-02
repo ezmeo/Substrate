@@ -12,8 +12,8 @@
     /// </summary>
     public class OpenWorldEventArgs : EventArgs
     {
-        private List<OpenWorldCallback> _handlers;
-        private string _path;
+        private readonly List<OpenWorldCallback> _handlers;
+        private readonly string _path;
 
         /// <summary>
         /// Create a new instance of event arguments.
@@ -23,7 +23,7 @@
             : base()
         {
             _path = path;
-            _handlers = new List<OpenWorldCallback>();
+            _handlers = [];
         }
 
         /// <summary>

@@ -1,4 +1,6 @@
-﻿namespace Substrate.Core
+﻿using System.Diagnostics;
+
+namespace Substrate.Core
 {
     // Rules:
     // - Water must be calculated in steps breadth-first
@@ -9,16 +11,17 @@
 
     public class BlockFluid
     {
-        private IBoundedDataBlockCollection _blockset;
+        private readonly IBoundedDataBlockCollection _blockset;
 
         private readonly int _xdim;
         private readonly int _ydim;
         private readonly int _zdim;
 
-        private Dictionary<ChunkKey, IBoundedDataBlockCollection> _chunks;
+        private readonly Dictionary<ChunkKey, IBoundedDataBlockCollection> _chunks;
 
         public delegate IBoundedDataBlockCollection NeighborLookupHandler(int relx, int rely, int relz);
 
+        [field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public event NeighborLookupHandler ResolveNeighbor;
 
         internal class BlockCoord
@@ -45,7 +48,7 @@
             _ydim = _blockset.YDim;
             _zdim = _blockset.ZDim;
 
-            _chunks = new Dictionary<ChunkKey, IBoundedDataBlockCollection>();
+            _chunks = [];
         }
 
         public BlockFluid(BlockFluid bl)
@@ -56,7 +59,7 @@
             _ydim = bl._ydim;
             _zdim = bl._zdim;
 
-            _chunks = new Dictionary<ChunkKey, IBoundedDataBlockCollection>();
+            _chunks = [];
         }
 
         public void ResetWater(IDataArray blocks, IDataArray data)
@@ -192,7 +195,7 @@
             return chunk;
         }
 
-        private IBoundedDataBlockCollection OnResolveNeighbor(int relX, int relY, int relZ)
+        private IBoundedDataBlockCollection? OnResolveNeighbor(int relX, int relY, int relZ)
         {
             if (ResolveNeighbor != null)
             {
@@ -220,9 +223,9 @@
 
         private List<BlockKey> TileOutflow(BlockKey key, int reach = 5)
         {
-            Queue<BlockKey> searchQueue = new Queue<BlockKey>();
+            Queue<BlockKey> searchQueue = new();
             Queue<KeyValuePair<BlockKey, int>> traceQueue = new Queue<KeyValuePair<BlockKey, int>>();
-            Dictionary<BlockKey, int> markTable = new Dictionary<BlockKey, int>();
+            Dictionary<BlockKey, int> markTable = [];
 
             searchQueue.Enqueue(key);
             markTable.Add(key, 0);
@@ -267,8 +270,7 @@
                     // If we are our own sink, return the only legal outflow
                     if (key == branch)
                     {
-                        List<BlockKey> ret = new List<BlockKey>();
-                        ret.Add(new BlockKey(branch.x, branch.y - 1, branch.z));
+                        List<BlockKey> ret = [new BlockKey(branch.x, branch.y - 1, branch.z)];
                         return ret;
                     }
 
@@ -280,12 +282,12 @@
                 // Expand to neighbors
                 if (distance < reach)
                 {
-                    BlockKey[] keys = {
+                    BlockKey[] keys = [
                         new BlockKey(branch.x - 1, branch.y, branch.z),
                         new BlockKey(branch.x + 1, branch.y, branch.z),
                         new BlockKey(branch.x, branch.y, branch.z - 1),
                         new BlockKey(branch.x, branch.y, branch.z + 1),
-                    };
+                    ];
 
                     for (int i = 0; i < 4; i++)
                     {
@@ -299,14 +301,14 @@
             }
 
             // Candidate outflows are marked
-            BlockKey[] neighbors = {
+            BlockKey[] neighbors = [
                 new BlockKey(key.x - 1, key.y, key.z),
                 new BlockKey(key.x + 1, key.y, key.z),
                 new BlockKey(key.x, key.y, key.z - 1),
                 new BlockKey(key.x, key.y, key.z + 1),
-            };
+            ];
 
-            List<BlockKey> outflow = new List<BlockKey>();
+            List<BlockKey> outflow = [];
             foreach (BlockKey n in neighbors)
             {
                 if (markTable.ContainsKey(n))
@@ -331,17 +333,16 @@
                 int distance = tilekv.Value;
                 markTable.Remove(tile);
 
-                BlockKey[] keys = {
+                BlockKey[] keys = [
                     new BlockKey(tile.x - 1, tile.y, tile.z),
                     new BlockKey(tile.x + 1, tile.y, tile.z),
                     new BlockKey(tile.x, tile.y, tile.z - 1),
                     new BlockKey(tile.x, tile.y, tile.z + 1),
-                };
+                ];
 
                 for (int i = 0; i < 4; i++)
                 {
-                    int nval;
-                    if (!markTable.TryGetValue(keys[i], out nval))
+                    if (!markTable.TryGetValue(keys[i], out int nval))
                     {
                         continue;
                     }
@@ -381,12 +382,12 @@
             }
 
             // Otherwise return the min inflow of our neighbors + step
-            BlockKey[] keys = {
+            BlockKey[] keys = [
                 new BlockKey(key.x - 1, key.y, key.z),
                 new BlockKey(key.x + 1, key.y, key.z),
                 new BlockKey(key.x, key.y, key.z - 1),
                 new BlockKey(key.x, key.y, key.z + 1),
-            };
+            ];
 
             int minFlow = 16;
 
@@ -434,9 +435,9 @@
 
         private void DoWater(int x, int y, int z)
         {
-            Queue<BlockKey> flowQueue = new Queue<BlockKey>();
+            Queue<BlockKey> flowQueue = new();
 
-            BlockKey prikey = new BlockKey(x, y, z);
+            BlockKey prikey = new(x, y, z);
             flowQueue.Enqueue(prikey);
 
             List<BlockKey> outflow = TileOutflow(prikey);
@@ -472,7 +473,7 @@
                     continue;
                 }
 
-                int newflow = curflow;
+                int newflow;
 
                 // Update from inflow if necessary
                 if (inFall)
@@ -542,9 +543,9 @@
 
         private void DoLava(int x, int y, int z)
         {
-            Queue<BlockKey> flowQueue = new Queue<BlockKey>();
+            Queue<BlockKey> flowQueue = new();
 
-            BlockKey prikey = new BlockKey(x, y, z);
+            BlockKey prikey = new(x, y, z);
             flowQueue.Enqueue(prikey);
 
             List<BlockKey> outflow = TileOutflow(prikey);
@@ -580,7 +581,7 @@
                     continue;
                 }
 
-                int newflow = curflow;
+                int newflow;
 
                 // Update from inflow if necessary
                 if (inFall)

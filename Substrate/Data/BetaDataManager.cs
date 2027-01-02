@@ -53,7 +53,7 @@ namespace Substrate.Data
                 string path = Path.Combine(_world.Path, _world.DataDirectory);
                 NBTFile nf = new NBTFile(Path.Combine(path, "idcounts.dat"));
 
-                using (Stream zipstr = nf.GetDataOutputStream(CompressionType.None))
+                using (Stream zipstr = nf.GetDataOutputStream(NBTFile.CompressionType.None))
                 {
                     if (zipstr == null)
                     {

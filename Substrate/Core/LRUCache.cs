@@ -1,14 +1,15 @@
 ﻿using System.Collections;
+using System.Diagnostics;
 
 namespace Substrate.Core
 {
 
     internal class LRUCache<TKey, TValue> : IDictionary<TKey, TValue>
     {
-        public class CacheValueArgs : EventArgs
+        public class CacheValueArgs(TKey key, TValue value) : EventArgs
         {
-            private TKey _key;
-            private TValue _value;
+            private readonly TKey _key = key;
+            private readonly TValue _value = value;
 
             public TKey Key
             {
@@ -19,20 +20,15 @@ namespace Substrate.Core
             {
                 get { return _value; }
             }
-
-            public CacheValueArgs(TKey key, TValue value)
-            {
-                _key = key;
-                _value = value;
-            }
         }
 
+        [field: DebuggerBrowsable(DebuggerBrowsableState.Never)]
         public event EventHandler<CacheValueArgs> RemoveCacheValue;
 
-        private Dictionary<TKey, TValue> _data;
-        private IndexedLinkedList<TKey> _index;
+        private readonly Dictionary<TKey, TValue> _data;
+        private readonly IndexedLinkedList<TKey> _index;
 
-        private int _capacity;
+        private readonly int _capacity;
 
         public LRUCache(int capacity)
         {
@@ -43,8 +39,8 @@ namespace Substrate.Core
 
             _capacity = capacity;
 
-            _data = new Dictionary<TKey, TValue>();
-            _index = new IndexedLinkedList<TKey>();
+            _data = [];
+            _index = [];
         }
 
         #region IDictionary<TKey,TValue> Members

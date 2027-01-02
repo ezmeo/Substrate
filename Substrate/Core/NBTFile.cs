@@ -3,16 +3,16 @@ using System.IO.Compression;
 
 namespace Substrate.Core
 {
-    public enum CompressionType
-    {
-        None,
-        Zlib,
-        Deflate,
-        GZip,
-    }
-
     public class NBTFile
     {
+        public enum CompressionType
+        {
+            None,
+            Zlib,
+            Deflate,
+            GZip,
+        }
+
         private string _filename;
 
         public NBTFile(string path)
@@ -53,7 +53,7 @@ namespace Substrate.Core
                 switch (compression)
                 {
                     case CompressionType.None:
-                        using (FileStream fstr = new FileStream(_filename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                        using (FileStream fstr = new(_filename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                         {
                             long length = fstr.Seek(0, SeekOrigin.End);
                             fstr.Seek(0, SeekOrigin.Begin);
@@ -73,7 +73,7 @@ namespace Substrate.Core
                         Stream stream3 = new FileStream(_filename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                         return new DeflateStream(stream3, CompressionMode.Decompress);
                     default:
-                        throw new ArgumentException("Invalid CompressionType specified", "compression");
+                        throw new ArgumentException("Invalid CompressionType specified", nameof(compression));
                 }
             }
             catch (Exception ex)
@@ -102,7 +102,7 @@ namespace Substrate.Core
                     case CompressionType.Deflate:
                         return new DeflateStream(new NBTBuffer(this), CompressionMode.Compress);
                     default:
-                        throw new ArgumentException("Invalid CompressionType specified", "compression");
+                        throw new ArgumentException("Invalid CompressionType specified", nameof(compression));
                 }
             }
             catch (Exception ex)
@@ -111,30 +111,22 @@ namespace Substrate.Core
             }
         }
 
-        class NBTBuffer : MemoryStream
+        class NBTBuffer(NBTFile c) : MemoryStream(8096)
         {
-            private NBTFile file;
-
-            public NBTBuffer(NBTFile c)
-                : base(8096)
-            {
-                this.file = c;
-            }
+            private readonly NBTFile file = c;
 
             public override void Close()
             {
                 try
                 {
-                    using (Stream fstr = new FileStream(file._filename, FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
+                    using Stream fstr = new FileStream(file._filename, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+                    try
                     {
-                        try
-                        {
-                            fstr.Write(this.GetBuffer(), 0, (int)this.Length);
-                        }
-                        catch (Exception ex)
-                        {
-                            throw new NbtIOException("Failed to write out NBT data stream.", ex);
-                        }
+                        fstr.Write(GetBuffer(), 0, (int)Length);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new NbtIOException("Failed to write out NBT data stream.", ex);
                     }
                 }
                 catch (NbtIOException)
@@ -148,10 +140,10 @@ namespace Substrate.Core
             }
         }
 
-        private int Timestamp(DateTime time)
+        private static int Timestamp(DateTime time)
         {
-            DateTime epoch = new DateTime(1970, 1, 1, 0, 0, 0, 0);
-            return (int)((time - epoch).Ticks / (10000L * 1000L));
+            TimeSpan a = time - DateTime.UnixEpoch;
+            return (int)(a.Ticks / (10000L * 1000L));
         }
     }
 }

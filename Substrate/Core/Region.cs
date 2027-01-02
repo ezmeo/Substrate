@@ -23,9 +23,9 @@ namespace Substrate.Core
 
         protected RegionManager _regionMan;
 
-        private static Regex _namePattern = new Regex("r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
+        //private static readonly Regex _namePattern = new Regex("r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
 
-        private WeakReference _regionFile;
+        private readonly WeakReference _regionFile;
 
         protected ChunkCache _cache;
 
@@ -50,7 +50,7 @@ namespace Substrate.Core
         /// <summary>
         /// Gets the length of the X-dimension of the region in chunks.
         /// </summary>
-        public int XDim
+        public static int XDim
         {
             get { return XDIM; }
         }
@@ -58,7 +58,7 @@ namespace Substrate.Core
         /// <summary>
         /// Gets the length of the Z-dimension of the region in chunks.
         /// </summary>
-        public int ZDim
+        public static int ZDim
         {
             get { return ZDIM; }
         }
@@ -132,7 +132,7 @@ namespace Substrate.Core
         public void Dispose()
         {
             Dispose(true);
-            System.GC.SuppressFinalize(this);
+            GC.SuppressFinalize(this);
         }
 
         /// <summary>
@@ -146,11 +146,9 @@ namespace Substrate.Core
                 if (disposing)
                 {
                     // Cleanup managed resources
-                    RegionFile rf = _regionFile.Target as RegionFile;
-                    if (rf != null)
+                    if (_regionFile.Target is RegionFile rf)
                     {
                         rf.Dispose();
-                        rf = null;
                     }
                 }
 
@@ -161,8 +159,7 @@ namespace Substrate.Core
 
         private RegionFile GetRegionFile()
         {
-            RegionFile rf = _regionFile.Target as RegionFile;
-            if (rf == null)
+            if (_regionFile.Target is not RegionFile rf)
             {
                 rf = new RegionFile(GetFilePath());
                 _regionFile.Target = rf;
@@ -172,12 +169,12 @@ namespace Substrate.Core
         }
 
         /// <inherits />
-        public NbtTree GetChunkTree(int lcx, int lcz)
+        public NbtTree? GetChunkTree(int lcx, int lcz)
         {
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? null : alt.GetChunkTree(ForeignX(lcx), ForeignZ(lcz));
+                return alt?.GetChunkTree(ForeignX(lcx), ForeignZ(lcz));
             }
 
             RegionFile rf = GetRegionFile();
@@ -214,32 +211,30 @@ namespace Substrate.Core
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? false : alt.SaveChunkTree(ForeignX(lcx), ForeignZ(lcz), tree);
+                return alt != null && alt.SaveChunkTree(ForeignX(lcx), ForeignZ(lcz), tree);
             }
 
             RegionFile rf = GetRegionFile();
-            using (Stream zipstr = (timestamp == null)
+            using Stream zipstr = (timestamp == null)
                 ? rf.GetChunkDataOutputStream(lcx, lcz)
-                : rf.GetChunkDataOutputStream(lcx, lcz, (int)timestamp))
+                : rf.GetChunkDataOutputStream(lcx, lcz, (int)timestamp);
+            if (zipstr == null)
             {
-                if (zipstr == null)
-                {
-                    return false;
-                }
-
-                tree.WriteTo(zipstr);
+                return false;
             }
+
+            tree.WriteTo(zipstr);
 
             return true;
         }
 
         /// <inherits />
-        public Stream GetChunkOutStream(int lcx, int lcz)
+        public Stream? GetChunkOutStream(int lcx, int lcz)
         {
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? null : alt.GetChunkOutStream(ForeignX(lcx), ForeignZ(lcz));
+                return alt?.GetChunkOutStream(ForeignX(lcx), ForeignZ(lcz));
             }
 
             RegionFile rf = GetRegionFile();
@@ -268,18 +263,18 @@ namespace Substrate.Core
 
         // XXX: Consider revising foreign lookup support
         /// <inherits />
-        public ChunkRef GetChunkRef(int lcx, int lcz)
+        public ChunkRef? GetChunkRef(int lcx, int lcz)
         {
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? null : alt.GetChunkRef(ForeignX(lcx), ForeignZ(lcz));
+                return alt?.GetChunkRef(ForeignX(lcx), ForeignZ(lcz));
             }
 
             int cx = lcx + _rx * XDIM;
             int cz = lcz + _rz * ZDIM;
 
-            ChunkKey k = new ChunkKey(cx, cz);
+            ChunkKey k = new(cx, cz);
             ChunkRef c = _cache.Fetch(k);
             if (c != null)
             {
@@ -296,12 +291,12 @@ namespace Substrate.Core
         }
 
         /// <inherits />
-        public ChunkRef CreateChunk(int lcx, int lcz)
+        public ChunkRef? CreateChunk(int lcx, int lcz)
         {
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? null : alt.CreateChunk(ForeignX(lcx), ForeignZ(lcz));
+                return alt?.CreateChunk(ForeignX(lcx), ForeignZ(lcz));
             }
 
             DeleteChunk(lcx, lcz);
@@ -373,12 +368,12 @@ namespace Substrate.Core
         /// <returns>A <see cref="IChunk"/> object for the given coordinates, or null if the chunk does not exist.</returns>
         /// <remarks>If the local coordinates are out of bounds for this region, the action will be forwarded to the correct region
         /// transparently.  The returned <see cref="IChunk"/> object may either come from cache, or be regenerated from disk.</remarks>
-        public IChunk GetChunk(int lcx, int lcz)
+        public IChunk? GetChunk(int lcx, int lcz)
         {
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? null : alt.GetChunk(ForeignX(lcx), ForeignZ(lcz));
+                return alt?.GetChunk(ForeignX(lcx), ForeignZ(lcz));
             }
 
             if (!ChunkExists(lcx, lcz))
@@ -402,7 +397,7 @@ namespace Substrate.Core
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? false : alt.ChunkExists(ForeignX(lcx), ForeignZ(lcz));
+                return alt != null && alt.ChunkExists(ForeignX(lcx), ForeignZ(lcz));
             }
 
             RegionFile rf = GetRegionFile();
@@ -422,7 +417,7 @@ namespace Substrate.Core
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? false : alt.DeleteChunk(ForeignX(lcx), ForeignZ(lcz));
+                return alt != null && alt.DeleteChunk(ForeignX(lcx), ForeignZ(lcz));
             }
 
             RegionFile rf = GetRegionFile();
@@ -433,7 +428,7 @@ namespace Substrate.Core
 
             rf.DeleteChunk(lcx, lcz);
 
-            ChunkKey k = new ChunkKey(ChunkGlobalX(lcx), ChunkGlobalZ(lcz));
+            ChunkKey k = new(ChunkGlobalX(lcx), ChunkGlobalZ(lcz));
             _cache.Remove(k);
 
             if (ChunkCount() == 0)
@@ -454,12 +449,12 @@ namespace Substrate.Core
         /// <returns>A <see cref="ChunkRef"/> represneting the <see cref="IChunk"/> at its new location.</returns>
         /// <remarks>If the local coordinates are out of bounds for this region, the action will be forwarded to the correct region
         /// transparently.  The <see cref="IChunk"/>'s internal global coordinates will be updated to reflect the new location.</remarks>
-        public ChunkRef SetChunk(int lcx, int lcz, IChunk chunk)
+        public ChunkRef? SetChunk(int lcx, int lcz, IChunk chunk)
         {
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                return (alt == null) ? null : alt.CreateChunk(ForeignX(lcx), ForeignZ(lcz));
+                return alt?.CreateChunk(ForeignX(lcx), ForeignZ(lcz));
             }
 
             DeleteChunk(lcx, lcz);
@@ -497,12 +492,10 @@ namespace Substrate.Core
                 {
                     throw new MissingChunkException();
                 }
-                using (Stream chunkOutStream = GetChunkOutStream(chunk.LocalX, chunk.LocalZ))
+                using Stream chunkOutStream = GetChunkOutStream(chunk.LocalX, chunk.LocalZ);
+                if (chunk.Save(chunkOutStream))
                 {
-                    if (chunk.Save(chunkOutStream))
-                    {
-                        saved++;
-                    }
+                    saved++;
                 }
             }
 
@@ -514,11 +507,9 @@ namespace Substrate.Core
         /// <exclude/>
         public bool SaveChunk(IChunk chunk)
         {
-            using (Stream chunkOutStream = GetChunkOutStream(ForeignX(chunk.X), ForeignZ(chunk.Z)))
-            {
-                //Console.WriteLine("Region[{0}, {1}].Save({2}, {3})", _rx, _rz, ForeignX(chunk.X),ForeignZ(chunk.Z));
-                return chunk.Save(chunkOutStream);
-            }
+            using Stream chunkOutStream = GetChunkOutStream(ForeignX(chunk.X), ForeignZ(chunk.Z));
+            //Console.WriteLine("Region[{0}, {1}].Save({2}, {3})", _rx, _rz, ForeignX(chunk.X),ForeignZ(chunk.Z));
+            return chunk.Save(chunkOutStream);
         }
 
         /// <summary>
@@ -548,8 +539,7 @@ namespace Substrate.Core
             if (!LocalBoundsCheck(lcx, lcz))
             {
                 IRegion alt = GetForeignRegion(lcx, lcz);
-                if (alt != null)
-                    alt.SetChunkTimestamp(ForeignX(lcx), ForeignZ(lcz), timestamp);
+                alt?.SetChunkTimestamp(ForeignX(lcx), ForeignZ(lcz), timestamp);
             }
 
             RegionFile rf = GetRegionFile();
@@ -560,7 +550,7 @@ namespace Substrate.Core
 
         protected bool LocalBoundsCheck(int lcx, int lcz)
         {
-            return (lcx >= 0 && lcx < XDIM && lcz >= 0 && lcz < ZDIM);
+            return lcx >= 0 && lcx < XDIM && lcz >= 0 && lcz < ZDIM;
         }
 
         protected IRegion GetForeignRegion(int lcx, int lcz)
